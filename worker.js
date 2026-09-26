@@ -1244,6 +1244,92 @@ async function handleRealEstateSearch(url, env) {
   }
 }
 
+// ---- 빗썸 시간대별 급등 코인 데이터 ----
+// "오늘 뭐가 오를지 예측"이 아니라 "지난 1주일간 실제로 어떤 코인이 언제
+// 얼마나 올랐는지" 있는 그대로 보여주는 용도임(투자 조언/예측 아님 — 이 기준은
+// crypto/index.html 상단에 이미 적혀있는 이 섹션 전체의 원칙과 같음). 빗썸
+// 공개 API는 로그인/키 없이 씀.
+const BITHUMB_MARKET_ALL_URL = 'https://api.bithumb.com/v1/market/all?isDetails=false';
+const BITHUMB_CANDLE_URL_BASE = 'https://api.bithumb.com/public/candlestick/';
+const BITHUMB_HOURLY_KEY = 'bithumb-hourly-v1';
+const BITHUMB_MARKETS_KEY = 'bithumb-markets-v1';
+
+async function fetchBithumbMarketList(env) {
+  const cached = await env.DATA.get(BITHUMB_MARKETS_KEY);
+  if (cached) return JSON.parse(cached);
+  const r = await fetch(BITHUMB_MARKET_ALL_URL);
+  const data = await r.json();
+  const krw = data.filter(function (m) { return m.market.indexOf('KRW-') === 0; })
+    .map(function (m) { return { code: m.market.slice(4), name: m.korean_name }; });
+  await env.DATA.put(BITHUMB_MARKETS_KEY, JSON.stringify(krw), { expirationTtl: 60 * 60 * 24 * 7 }); // 7일 — 상장/상폐가 매일 바뀌는 건 아님
+  return krw;
+}
+
+// 코인 하나의 최근 1시간봉을 받아서 [{ts, close, changePct}] 배열로 정리함.
+// 빗썸 캔들 API는 [타임스탬프(ms), 시가, 종가, 고가, 저가, 거래량] 순서로 줌
+// (실제 응답으로 직접 확인함) — 그 시간의 시가 대비 종가 변화율을 등락률로 씀.
+async function fetchBithumbCoinHourly(coin) {
+  try {
+    const r = await fetch(BITHUMB_CANDLE_URL_BASE + coin + '_KRW/1h');
+    const data = await r.json();
+    if (data.status !== '0000' || !data.data) return null;
+    return data.data.map(function (c) {
+      const open = parseFloat(c[1]), close = parseFloat(c[2]);
+      return { ts: c[0], close: close, changePct: open ? (close - open) / open * 100 : 0 };
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
+// 전체 코인(약 480개)의 최근 1주일 시간별 등락률을 새로 받아서 KV 하나에
+// 통째로 저장함. 빗썸 API에 한 번에 몇 개까지 동시에 요청해도 되는지 직접
+// 테스트해봄(8개는 항상 성공, 15개부턴 가끔 하나씩 실패) — data.go.kr 때
+// 겪었던 것과 같은 이유로, 10개씩 나눠 보내고 배치 사이에 짧게 쉬게 함.
+async function refreshBithumbHourlyData(env) {
+  const markets = await fetchBithumbMarketList(env);
+  const coinsData = {};
+  let hours = null;
+  const BATCH = 10, DELAY_MS = 400;
+  for (let i = 0; i < markets.length; i += BATCH) {
+    const batch = markets.slice(i, i + BATCH);
+    const results = await Promise.all(batch.map(function (m) {
+      return fetchBithumbCoinHourly(m.code).then(function (data) { return { m: m, data: data }; });
+    }));
+    results.forEach(function (r) {
+      if (!r.data) return;
+      if (!hours) hours = r.data.map(function (d) { return d.ts; });
+      coinsData[r.m.code] = {
+        name: r.m.name,
+        changes: r.data.map(function (d) { return Math.round(d.changePct * 100) / 100; }),
+        closes: r.data.map(function (d) { return d.close; })
+      };
+    });
+    if (i + BATCH < markets.length) await new Promise(function (resolve) { setTimeout(resolve, DELAY_MS); });
+  }
+  const payload = { generatedAt: Date.now(), hours: hours || [], coins: coinsData };
+  await env.DATA.put(BITHUMB_HOURLY_KEY, JSON.stringify(payload), { expirationTtl: 60 * 60 * 24 * 3 }); // 3일 — 매시간 자동 갱신되니 오래 둘 필요 없음
+  return { coins: Object.keys(coinsData).length, hours: (hours || []).length };
+}
+
+async function handleBithumbHourlyRefresh(request, env) {
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ error: '잘못된 요청이에요.' }, 400); }
+  if (!isAdmin(env, (body.admin || '').toString())) return json({ error: '권한이 없어요.' }, 403);
+  try {
+    const result = await refreshBithumbHourlyData(env);
+    return json(Object.assign({ ok: true }, result));
+  } catch (e) {
+    return json({ error: '빗썸 데이터를 가져오지 못했어요.' }, 502);
+  }
+}
+
+async function handleBithumbHourlyData(env) {
+  const cached = await env.DATA.get(BITHUMB_HOURLY_KEY);
+  if (!cached) return json({ error: '아직 데이터가 없어요. 잠시 후 다시 시도해주세요.' }, 503);
+  return new Response(cached, { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+}
+
 // Crypto news — pulls RSS server-side from several outlets (all require no
 // API key, but a browser fetch would hit CORS, so it's proxied here). RSS
 // is simple enough that a small regex parser is easier than shipping an
@@ -1543,6 +1629,16 @@ export default {
       return new Response('Method not allowed', { status: 405 });
     }
 
+    if (url.pathname === '/api/crypto-hourly-refresh') {
+      if (request.method === 'POST') return handleBithumbHourlyRefresh(request, env);
+      return new Response('Method not allowed', { status: 405 });
+    }
+
+    if (url.pathname === '/api/crypto-hourly-data') {
+      if (request.method === 'GET') return handleBithumbHourlyData(env);
+      return new Response('Method not allowed', { status: 405 });
+    }
+
     if (url.pathname === '/api/news-stats') {
       if (request.method === 'GET') return handleNewsStats(url, env);
       return new Response('Method not allowed', { status: 405 });
@@ -1561,8 +1657,11 @@ export default {
   },
 
   // Cron Trigger — see wrangler.toml `[triggers]`. Runs hourly to log one
-  // 긍정/부정 뉴스 발생수 point (see computeNewsStatPoint above).
+  // 긍정/부정 뉴스 발생수 point (see computeNewsStatPoint above), and to
+  // refresh the 빗썸 시간대별 등락률 데이터(위 refreshBithumbHourlyData) so it
+  // stays current without anyone needing to manually trigger it.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(logNewsStatPoint(env));
+    ctx.waitUntil(refreshBithumbHourlyData(env));
   }
 };
