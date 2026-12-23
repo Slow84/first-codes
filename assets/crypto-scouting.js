@@ -92,7 +92,6 @@
       case 'total_volume': return c.total_volume || 0;
       case 'exchanges': return c.exchanges == null ? -1 : c.exchanges;
       case 'devScore': return c.devScore == null ? -1 : c.devScore;
-      case 'communityScore': return c.communityScore == null ? -1 : c.communityScore;
       default: return 0;
     }
   }
@@ -123,19 +122,38 @@
       '<td>' + fmtGenesisDate(c.genesis_date) + '</td>' +
       '<td>' + fmtUsdAgg(c.total_volume) + '</td>' +
       '<td class="cell-muted">' + (c.exchanges != null ? c.exchanges : '준비중') + '</td>' +
-      '<td>' + (c.devScore != null ? fmtNum(c.devScore) : '<span class="cell-muted">불러오는 중</span>') + '</td>' +
-      '<td>' + (c.communityScore != null ? fmtNum(c.communityScore) : '<span class="cell-muted">불러오는 중</span>') + '</td>' +
+      '<td>' + (c.devScore != null ? fmtNum(c.devScore) : '<span class="cell-muted">' + (c.detailsLoaded ? '정보없음' : '불러오는 중') + '</span>') + '</td>' +
+      '<td>' + (INVESTOR_NOTES[c.id] ? escapeHtml(INVESTOR_NOTES[c.id]) : '<span class="cell-muted">조사 필요</span>') + '</td>' +
       '</tr>';
   }
 
+  // 빈 결과("조건에 맞는 코인 없음") 메시지를 보여주거나 치운다.
+  var emptyMsgEl = null;
+  function updateEmptyState(visibleCount) {
+    if (visibleCount === 0) {
+      table.style.display = 'none';
+      if (!emptyMsgEl) {
+        emptyMsgEl = document.createElement('p');
+        emptyMsgEl.className = 'loading-note';
+        emptyMsgEl.textContent = '지금은 조건에 맞는 코인이 없어요.';
+        table.insertAdjacentElement('afterend', emptyMsgEl);
+      }
+    } else {
+      table.style.display = '';
+      if (emptyMsgEl) { emptyMsgEl.remove(); emptyMsgEl = null; }
+    }
+  }
+
   function render() {
-    var sorted = candidates.slice().sort(function (a, b) {
+    var visible = candidates;
+    var sorted = visible.slice().sort(function (a, b) {
       var av = cellValue(a, sortKey), bv = cellValue(b, sortKey);
       if (av < bv) return -1 * sortDir;
       if (av > bv) return 1 * sortDir;
       return 0;
     });
     tbody.innerHTML = sorted.map(renderRow).join('');
+    updateEmptyState(visible.length);
 
     table.querySelectorAll('th').forEach(function (th) {
       var key = th.getAttribute('data-sort');
@@ -157,18 +175,94 @@
     });
   });
 
+  // ---- 개발지수: CoinGecko가 2026-08-28부로 developer_data(별점/커밋수 등)를
+  // API에서 완전히 없애버려서(공식 changelog 확인, 대체 엔드포인트 없음),
+  // 코인 상세정보에 남아있는 links.repos_url.github(깃허브 저장소 주소)로
+  // 깃허브 공개 API를 직접 불러서 "최근 4주 커밋 수"를 우리가 계산한다.
+  // 깃허브 API는 CORS가 열려있고(Access-Control-Allow-Origin: *) 비로그인
+  // 60회/시간 한도가 "호출하는 쪽 IP" 기준이라 방문자마다 자기 몫을 쓰는
+  // 거라, CoinGecko 데모키처럼 전체 방문자가 한도를 같이 쓰는 위험이 없다
+  // — 그래서 Worker를 거치지 않고 여기서 바로 호출한다.
+  function ghUrl(path) { return 'https://api.github.com' + path; }
+
+  // url 하나에서 "owner/repo"를 뽑아낸다. 경로가 한 단계뿐인 조직 전체
+  // 링크(예: github.com/skalenetwork)는 실제 저장소가 아니라 null을 반환.
+  function parseOwnerRepo(url) {
+    try {
+      var u = new URL(url);
+      if (u.hostname !== 'github.com' && u.hostname !== 'www.github.com') return null;
+      var parts = u.pathname.split('/').filter(Boolean);
+      if (parts.length < 2) return null;
+      return { owner: parts[0], repo: parts[1].replace(/\.git$/, '') };
+    } catch (e) { return null; }
+  }
+
+  // CoinGecko가 저장소 대신 "조직" 링크만 줄 때(실제로 흔함 — 샘플 8개 중
+  // 5개) 그 조직의 대표 저장소를 추정한다: fork·archived·".github"(메타
+  // 저장소) 제외하고 스타 많은 순으로 1개를 고른다. 추정이라 100% 정확하진
+  // 않지만, 실제 코인들로 확인했을 때 엉뚱한 포크나 메타 저장소를 걸러내는
+  // 효과가 있었다(2026-10-07 직접 검증 — 샘플 기준 커버리지 25%→75%).
+  function guessOrgRepo(org) {
+    return fetch(ghUrl('/orgs/' + org + '/repos?sort=full_name&per_page=100'))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (repos) {
+        if (!Array.isArray(repos)) return null;
+        var picks = repos.filter(function (r) { return !r.fork && !r.archived && r.name !== '.github'; });
+        if (!picks.length) return null;
+        picks.sort(function (a, b) { return b.stargazers_count - a.stargazers_count; });
+        return { owner: org, repo: picks[0].name };
+      })
+      .catch(function () { return null; });
+  }
+
+  // githubUrls(링크 배열)에서 실제로 커밋 수를 조회할 owner/repo 하나를 정한다.
+  function resolveGithubRepo(githubUrls) {
+    if (!Array.isArray(githubUrls)) return Promise.resolve(null);
+    for (var i = 0; i < githubUrls.length; i++) {
+      var direct = parseOwnerRepo(githubUrls[i]);
+      if (direct) return Promise.resolve(direct);
+    }
+    var firstOrg = null;
+    for (var j = 0; j < githubUrls.length; j++) {
+      try {
+        var parts = new URL(githubUrls[j]).pathname.split('/').filter(Boolean);
+        if (parts.length === 1) { firstOrg = parts[0]; break; }
+      } catch (e) {}
+    }
+    return firstOrg ? guessOrgRepo(firstOrg) : Promise.resolve(null);
+  }
+
+  // 깃허브 저장소 통계는 아직 집계가 안 끝났으면 202(계산 중)를 주는데
+  // 실제로 꽤 자주 발생한다(직접 재현 확인) — 에러가 아니라 "아직 모름"
+  // 으로 보고 정보없음 처리한다(재시도는 다음 페이지 방문 때 자연히 됨).
+  function fetchCommits4w(owner, repo) {
+    return fetch(ghUrl('/repos/' + owner + '/' + repo + '/stats/commit_activity'))
+      .then(function (r) { return (r.status === 202 || !r.ok) ? null : r.json(); })
+      .then(function (weeks) {
+        if (!Array.isArray(weeks) || !weeks.length) return null;
+        return weeks.slice(-4).reduce(function (sum, w) { return sum + (w.total || 0); }, 0);
+      })
+      .catch(function () { return null; });
+  }
+
+  function fetchDevScore(githubUrls) {
+    return resolveGithubRepo(githubUrls)
+      .then(function (repo) { return repo ? fetchCommits4w(repo.owner, repo.repo) : null; })
+      .catch(function () { return null; });
+  }
+
   function fetchDetails() {
     runPool(candidates, POOL_CONCURRENCY, function (c) {
-      return fetch(cgUrl('/api/v3/coins/' + c.id + '?localization=false&tickers=false&market_data=false&community_data=true&developer_data=true&sparkline=false'))
+      return fetch(cgUrl('/api/v3/coins/' + c.id + '?localization=false&tickers=true&market_data=false&sparkline=false'))
         .then(function (r) { return r.json(); })
         .then(function (detail) {
-          var dev = detail.developer_data || {};
-          var com = detail.community_data || {};
-          c.devScore = dev.stars != null ? dev.stars : 0;
-          c.communityScore = (com.twitter_followers || 0) + (com.telegram_channel_user_count || 0) + (com.reddit_subscribers || 0);
           c.genesis_date = detail.genesis_date || null;
+          c.exchanges = detail.tickers ? detail.tickers.length : 0;
+          var githubUrls = detail.links && detail.links.repos_url && detail.links.repos_url.github;
+          return fetchDevScore(githubUrls).then(function (score) { c.devScore = score; });
         })
-        .catch(function () { c.devScore = 0; c.communityScore = 0; c.genesis_date = null; });
+        .then(function () { c.detailsLoaded = true; })
+        .catch(function () { c.genesis_date = null; c.exchanges = 0; c.devScore = null; c.detailsLoaded = true; });
     }, function () { render(); }, function () {});
   }
 
@@ -189,7 +283,7 @@
         })
         .catch(function () {});
     }, function (done, total) {
-      if (loadingMsg) loadingMsg.textContent = '시가총액 500~4000위 코인을 불러오는 중... (' + done + '/' + total + ')';
+      if (loadingMsg) loadingMsg.textContent = '시가총액 501~4000위 코인을 불러오는 중... (' + done + '/' + total + ')';
     }, finishLoading);
   }
 
@@ -200,19 +294,15 @@
       .map(function (c) {
         c.exchanges = null;
         c.devScore = null;
-        c.communityScore = null;
         c.genesis_date = null;
+        c.detailsLoaded = false;
         return c;
       });
 
     if (loadingMsg) loadingMsg.remove();
-    if (!candidates.length) {
-      table.insertAdjacentHTML('afterend', '<p class="loading-note">지금은 조건에 맞는 코인이 없어요.</p>');
-      return;
-    }
     table.style.display = '';
     render();
-    fetchDetails();
+    if (candidates.length) fetchDetails();
   }
 
   fetchPages();

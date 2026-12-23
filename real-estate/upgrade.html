@@ -63,7 +63,7 @@
               <div class="mega-col-title">육아 · 가정생활</div>
               <a class="mega-link" href="/life/menu.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span><strong>오늘 저녁 뭐 해줄까</strong><span>1~3세 유아식 저녁메뉴 추천기</span></span></a>
               <a class="mega-link" href="/life/play.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4V8z"/></svg></span><span><strong>오늘은 뭐 하고 놀까</strong><span>연령별 놀이활동 추천기</span></span></a>
-              <a class="mega-link" href="/life/where-to-play.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s7-7.5 7-12a7 7 0 10-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span><strong>오늘은 어디서 놀까</strong><span>키즈카페·실내놀이터 지도·앱 모음</span></span></a>
+              <a class="mega-link" href="/life/where-to-play.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s7-7.5 7-12a7 7 0 10-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span><strong>오늘은 어디서 놀까</strong><span>키즈카페·실내놀이터 지도·앱 모음</span></span></a><a class="mega-link" href="/life/cooking-game.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M6 13a6 6 0 0112 0"/><path d="M9 3.5c0 1-.6 1.5-.6 2.5M12 2.5c0 1.2-.7 1.7-.7 2.8M15 3.5c0 1-.6 1.5-.6 2.5"/></svg></span><span><strong>미니 셰프: 요리놀이</strong><span>탭·드래그로 즐기는 유아 요리놀이</span></span></a><a class="mega-link" href="/life/stay.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19v-8a2 2 0 012-2h14a2 2 0 012 2v8"/><path d="M3 16h18"/><path d="M7 9V6h5v3"/></svg></span><span><strong>국내 숙박 최저가 탐색기</strong><span>가족여행 숙소 후보·최저가 비교</span></span></a>
             </div>
           </div>
         </div>
@@ -76,7 +76,7 @@
             <div>
               <div class="mega-col-title">암호화폐</div>
               <a class="mega-link" href="/crypto/market.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span><strong>시총 및 현황분석</strong><span>주요 코인 차트, TVL, 급등락 top5</span></span></a>
-              <a class="mega-link" href="/crypto/scouting.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span><strong>투자 코인 발굴</strong><span>고점 대비 하락, 개발·커뮤니티 활발</span></span></a>
+              <a class="mega-link" href="/crypto/scouting.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span><strong>투자 코인 발굴</strong><span>고점 대비 하락, 깃허브 개발 활동</span></span></a>
               <a class="mega-link" href="/crypto/hourly-movers.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><span><strong>시간대별 급등 코인</strong><span>지난 1주일 기록, 예측 아님</span></span></a>
               <a class="mega-link" href="/crypto/news.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span><strong>코인 뉴스</strong><span>코인데스크·코인텔레그래프 최신 소식</span></span></a>
             </div>
@@ -115,7 +115,12 @@
 </nav>
 
 <section class="section">
-  <div class="section-inner">
+  <!-- 이 페이지만 표가 18~19칸짜리라 기본 section-inner(1180px)에 가두면
+       "양옆은 빈 공간, 표는 또 가로 스크롤"이라는 이중 비효율이 생김 —
+       crypto/scouting.html이 반대 방향(더 좁게)으로 인라인 override 하는
+       것과 같은 패턴으로, 이 페이지는 더 넓게 override함. 글 위주 페이지는
+       그대로 1180px 좁은 폭을 쓰는 게 맞아서 다른 페이지엔 손 안 댐. -->
+  <div class="section-inner" style="max-width: 1600px;">
     <div class="breadcrumb"><a href="/index.html">Home</a> / <a href="/real-estate/index.html">부동산</a> / 어디로 갈아타면 좋을까</div>
     <span class="eyebrow">REAL ESTATE</span>
     <h1 style="font-size: 30px; max-width: 22ch;">어디로 갈아타면 좋을까</h1>
@@ -123,57 +128,140 @@
 
     <div class="callout" style="margin-top: 20px;">
       <strong>ℹ 참고</strong>
-역세권·인근 학교·관공서·병원·공원·상권 정보는 국토교통부 공동주택 정보(K-APT)에 등록된 단지에 한해 나와요. 병원·관공서·공원·학교·상권은 카카오 API로 실제 거리(m)까지 계산해서 표시하고, 지하철·버스는 도보 몇 분 이내인지로 표시돼요. 대출한도(LTV·DSR) 계산은 아직 준비 중이에요. 위치는 결과 각 줄의 "네이버지도에서 보기" 링크로 확인해요.
+역세권·인근 학교·관공서·병원·공원·상권 정보는 국토교통부 공동주택 정보(K-APT)에 등록된 단지에 한해 나와요. 병원·관공서·공원·학교·상권은 카카오 API로 실제 거리(m)까지 계산해서 표시하고, 지하철·버스는 도보 몇 분 이내인지로 표시돼요. 위치는 결과 각 줄의 "네이버지도에서 보기" 링크로 확인해요.
     </div>
 
-    <div class="chart-card" style="margin-top: 28px; max-width: 560px; padding: 24px;">
-      <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
-        <label style="flex:1; min-width:140px; font-size:13px; font-weight:600; color:var(--text-muted);">현금(억원)
-          <input type="number" id="cashInput" min="0" step="0.1" value="0" class="comment-field" style="margin-top:6px;">
-        </label>
-        <label style="flex:1; min-width:140px; font-size:13px; font-weight:600; color:var(--text-muted);">대출 포함 추가(억원)
-          <input type="number" id="loanInput" min="0" step="0.1" value="0" class="comment-field" style="margin-top:6px;">
-        </label>
+    <!-- 입력 카드(예산검색/가중치)를 가로로 나란히 놨다가(2026-10-08) 사용자
+         피드백으로 다시 세로 2행으로 되돌림 — 대신 "세로로 쌓기만 하면 넓은
+         폭에 내용이 좁게 몰린다"는 문제를 막기 위해, 각 카드 "안쪽" 내용을
+         넓은 폭을 그대로 쓰도록 다시 짬(1행은 가로 한 줄 검색창처럼, 2행은
+         auto-fit 그리드로). 카드 자체는 1600px 컨테이너 폭을 그대로 씀
+         (더 이상 flex:1/max-width로 쪼개지 않음). LTV 계산기는 이 페이지
+         목적과 안 맞아서 제거함(2026-10-08, 사용자 피드백). -->
+    <style>
+      /* ── 디자인 토큰 재사용만(새 색 추가 없음): --accent 하나만 "이 페이지의
+         포인트"로 쓰고, 나머지는 전부 중립(--text-muted/--border)으로 눌러서
+         합산예산 박스 + 입지점수 배지, 딱 두 곳에만 색이 쏠리게 함. */
+      .budget-row { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+      .budget-op { font-size:16px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+      .budget-field { min-width:110px; }
+      .budget-field label { font-size:12.5px; font-weight:600; color:var(--text-muted); }
+      .budget-field input { margin-top:6px; }
+      .budget-result {
+        background: var(--accent); color: #fff; border-radius: 10px;
+        padding: 10px 20px; text-align:center; line-height:1.3;
+      }
+      .budget-result .label { font-size:11px; font-weight:600; opacity:0.85; }
+      .budget-result .value { font-size:19px; font-weight:800; font-variant-numeric: tabular-nums; }
+      .location-group {
+        display:flex; border:1px solid var(--border); border-radius:10px; overflow:hidden;
+        margin-top:20px; max-width:420px;
+      }
+      .location-group > div { flex:1; padding:10px 14px; }
+      .location-group > div:first-child { border-right:1px solid var(--border); }
+      .location-group label { font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; }
+      .location-group select { border:none; padding:4px 0 0; width:100%; font-size:14px; background:transparent; text-align:left; }
+
+      /* 슬라이더를 브라우저 기본 회색 대신 포인트색으로 — 트랙은 연한 색,
+         이미 채워진 부분까지는 CSS만으로 깔끔히 표현이 안 돼서(네이티브
+         range는 진행률 표시가 제한적) 손잡이만 뚜렷한 포인트색으로 줘서
+         "조작 가능한 요소"라는 신호를 분명히 줌. */
+      .weight-row input[type="range"] {
+        -webkit-appearance: none; appearance: none; width:100%; height:4px;
+        background: var(--border); border-radius: 2px; outline: none;
+      }
+      .weight-row input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; width:16px; height:16px; border-radius:50%;
+        background: var(--accent); cursor:pointer; border: 2px solid var(--bg);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .weight-row input[type="range"]::-moz-range-thumb {
+        width:14px; height:14px; border-radius:50%; background: var(--accent);
+        cursor:pointer; border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--accent);
+      }
+      .weight-val {
+        font-variant-numeric: tabular-nums; font-weight:700; font-size:12px;
+        color: var(--accent); background: var(--accent-soft);
+        border-radius: 6px; padding: 1px 7px; min-width:24px; text-align:center;
+      }
+
+      /* 입지점수: 숫자 하나만 덜렁 보여주지 않고, 구간별로 색을 달리한 배지로
+         — 70점 이상은 --good(이 사이트가 이미 "상승"에 쓰는 초록), 40점
+         미만은 --warn(이미 "하락"에 쓰는 빨강), 그 사이는 중립(accent 없이
+         회색조)로 둬서 accent색을 입지점수 배지에 또 안 섞음(한 페이지에
+         색 두 가지 역할이 섞이지 않게). */
+      .loc-badge {
+        display:inline-flex; align-items:center; justify-content:center;
+        min-width:34px; padding:3px 9px; border-radius:7px;
+        font-weight:800; font-size:13px; font-variant-numeric: tabular-nums;
+        cursor:pointer;
+      }
+      .loc-badge.tier-high { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+      .loc-badge.tier-mid { background: var(--bg-soft); color: var(--text); }
+      .loc-badge.tier-low { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+
+      /* 종합점수(표 전체에서 제일 중요한 한 칸)는 칸별 점수 배지와 똑같은
+         색 틀(연한 틴트)만 쓰면 묻혀 보여서, 이것만 "꽉 찬 색" + 더 큰
+         크기로 확실히 눈에 띄게 함 — "한 곳에만 과감하게" 원칙을 종합점수
+         로 옮긴 것. 글자색은 꽉 찬 배경 위에서 대비가 분명한 흰색으로. */
+      .loc-badge-main {
+        min-width:42px; padding:5px 12px; border-radius:8px;
+        font-size:15px; box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+      }
+      .loc-badge-main.tier-high { background: var(--good); color: #fff; }
+      .loc-badge-main.tier-mid { background: var(--accent); color: #fff; }
+      .loc-badge-main.tier-low { background: var(--warn); color: #fff; }
+      #resultTable td:nth-child(4) { padding-top:3px; padding-bottom:3px; }
+
+      #resultTable td:nth-child(3), #resultTable td:nth-child(5),
+      #resultTable td:nth-child(6), #resultTable td:nth-child(7) {
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+
+    <div class="chart-card" style="margin-top: 28px; padding: 24px;">
+      <h4 style="margin:0 0 18px; font-size:15px; font-weight:700; color:var(--text);">예산으로 아파트 찾기</h4>
+      <div class="budget-row">
+        <div class="budget-field"><label>현금(억원)</label>
+          <input type="number" id="cashInput" min="0" step="0.1" value="0" class="comment-field">
+        </div>
+        <span class="budget-op">+</span>
+        <div class="budget-field"><label>대출 포함 추가(억원)</label>
+          <input type="number" id="loanInput" min="0" step="0.1" value="0" class="comment-field">
+        </div>
+        <span class="budget-op">=</span>
+        <div class="budget-result">
+          <div class="label">합산 예산</div>
+          <div class="value" id="totalBudget">0억원</div>
+        </div>
       </div>
-      <p style="font-size:13.5px; color:var(--text-muted); margin:0 0 16px;">합산 예산: <strong id="totalBudget" style="color:var(--text);">0억원</strong></p>
-      <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
-        <label style="flex:1; min-width:140px; font-size:13px; font-weight:600; color:var(--text-muted);">시/도
-          <select id="citySelect" class="comment-field" style="margin-top:6px; text-align:center; text-align-last:center;"></select>
-        </label>
-        <label style="flex:1; min-width:140px; font-size:13px; font-weight:600; color:var(--text-muted);">구/군
-          <select id="regionSelect" class="comment-field" style="margin-top:6px; text-align:center; text-align-last:center;"></select>
-        </label>
+      <div class="location-group">
+        <div><label>시/도</label><select id="citySelect"></select></div>
+        <div><label>구/군</label><select id="regionSelect"></select></div>
       </div>
-      <button type="button" id="searchBtn" class="pill-btn accent" style="width:100%; padding:12px; justify-content:center;">이 예산으로 아파트 찾기</button>
+      <div style="margin-top:22px;">
+        <button type="button" id="searchBtn" class="pill-btn accent">이 예산으로 아파트 찾기</button>
+      </div>
     </div>
 
-    <div class="chart-card" style="margin-top: 16px; max-width: 560px; padding: 24px;">
-      <h4 style="margin:0 0 4px; font-size:15px; font-weight:700; color:var(--text);">대출한도(LTV) 계산기</h4>
-      <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 16px;">위에서 고른 지역이 규제지역인지 자동으로 판단해서, 집값 대비 최대 대출 가능액을 추정해요. <strong>실제 한도는 개인 신용도·소득·은행 정책에 따라 달라질 수 있어요</strong> — 참고용이에요.</p>
-      <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
-        <label style="flex:1; min-width:140px; font-size:13px; font-weight:600; color:var(--text-muted);">주택 가격(억원)
-          <input type="number" id="ltvPriceInput" min="0" step="0.1" value="0" class="comment-field" style="margin-top:6px;">
-        </label>
-        <label style="flex:1; min-width:140px; font-size:13px; font-weight:600; color:var(--text-muted);">보유 주택 수
-          <select id="ltvOwnSelect" class="comment-field" style="margin-top:6px; text-align:center; text-align-last:center;">
-            <option value="0">무주택자</option>
-            <option value="1">1주택자</option>
-            <option value="2">다주택자(2주택 이상)</option>
-          </select>
-        </label>
+    <div class="chart-card" style="margin-top: 16px; padding: 24px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+        <h4 style="margin:0; font-size:15px; font-weight:700; color:var(--text);">입지점수 가중치 조정</h4>
+        <button type="button" id="resetWeightsBtn" class="pill-btn outline" style="padding:5px 14px; font-size:12px;">기본값으로 되돌리기</button>
       </div>
-      <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text-muted); margin-bottom:16px;">
-        <input type="checkbox" id="ltvFirstCheck" style="width:16px; height:16px;"> 생애최초 구매예요
-      </label>
-      <button type="button" id="ltvBtn" class="pill-btn accent" style="width:100%; padding:12px; justify-content:center;">대출한도 계산하기</button>
-      <div id="ltvResult" style="margin-top:16px; font-size:13.5px;"></div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 18px;">숫자가 클수록 그 항목이 점수에 더 많이 반영돼요(절댓값이 아니라 다른 항목과 비교한 상대적 비중이에요). 슬라이더를 움직이면 아래 표의 "입지점수"가 바로 다시 계산돼요.</p>
+      <!-- auto-fit: 그리드가 가진 폭 안에서 "170px보다 작아지지 않는 한
+           최대한 많은 열"을 스스로 계산해서 배치함 — 수동 미디어쿼리 없이도
+           반응형이 됨. 7개를 나누다 보니 마지막 줄에 빈 칸이 남을 수
+           있음(레이아웃이 깨지는 건 아니고 자리만 비는 것). -->
+      <div id="weightSliders" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:4px 20px;"></div>
     </div>
 
     <div id="searchStatus" style="margin-top:20px; font-size:14px; color:var(--text-muted);"></div>
     <p style="margin:6px 0 0; font-size:12.5px; color:var(--text-muted);">→ 표가 넓어서 옆으로 밀어야 다 보여요. "아파트" 칸은 계속 고정돼요.</p>
 
     <style>
-      /* 표가 18칸이나 돼서 폰에서 옆으로 많이 밀어야 하는데, 밀다 보면 지금
+      /* 표가 19칸이나 돼서 폰에서 옆으로 많이 밀어야 하는데, 밀다 보면 지금
          어느 줄(어느 아파트)을 보고 있는지 헷갈리기 쉬움 — "아파트" 한 칸만
          고정해서 기준점 역할을 하게 함(동/거래가까지 같이 고정했더니 화면을
          너무 많이 차지한다는 피드백으로 아파트 한 칸만 남김). 다른 표
@@ -189,20 +277,22 @@
         z-index: 1;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
-      /* 칸 사이 여백(padding)이 18칸에 그대로 다 곱해지면서 전체 폭이
+      /* 칸 사이 여백(padding)이 19칸에 그대로 다 곱해지면서 전체 폭이
          불필요하게 넓어져 스크롤 거리가 길어짐 — 기본 .data-table의
          14px/12px 여백과 13px 글자 크기를 이 표만 더 좁게 줄임. */
       #resultTable { font-size: 12px; }
       #resultTable th, #resultTable td { padding-right: 5px; }
       #resultTable th { padding-bottom: 6px; }
       #resultTable td { padding-top: 6px; padding-bottom: 6px; }
-      /* 역세권~복지시설(10~17번째 칸)은 "홈플러스익스프레스 분당동판교점"처럼
-         이름이 긴 값이 많이 들어감 — 표 전체에 걸린 white-space:nowrap(줄바꿈
-         금지) 때문에 한 줄로 억지로 늘어나 표가 계속 넓어짐. 이 칸들만 너비를
-         제한하고 자동 줄바꿈을 허용함(학교 칸의 여러 줄과 비슷하게).
-         word-break:keep-all이라, 한글 단어 중간이 아니라 띄어쓰기에서만 끊음. */
-      #resultTable th:nth-child(n+10):nth-child(-n+17),
-      #resultTable td:nth-child(n+10):nth-child(-n+17) {
+      /* 역세권~복지시설(11~18번째 칸, "입지점수" 칸이 거래가 뒤에 하나 더
+         끼어들면서 기존 10~17에서 한 칸씩 밀림)은 "홈플러스익스프레스
+         분당동판교점"처럼 이름이 긴 값이 많이 들어감 — 표 전체에 걸린
+         white-space:nowrap(줄바꿈 금지) 때문에 한 줄로 억지로 늘어나 표가
+         계속 넓어짐. 이 칸들만 너비를 제한하고 자동 줄바꿈을 허용함(학교
+         칸의 여러 줄과 비슷하게). word-break:keep-all이라, 한글 단어
+         중간이 아니라 띄어쓰기에서만 끊음. */
+      #resultTable th:nth-child(n+11):nth-child(-n+18),
+      #resultTable td:nth-child(n+11):nth-child(-n+18) {
         white-space: normal;
         max-width: 130px;
         word-break: keep-all;
@@ -214,6 +304,7 @@
           <th data-sort="name" style="text-align:left;">아파트</th>
           <th data-sort="dong">동</th>
           <th data-sort="dealAmount">거래가</th>
+          <th data-sort="locScore">입지점수</th>
           <th data-sort="households">세대수</th>
           <th data-sort="parking">주차대수</th>
           <th data-sort="area">전용면적(㎡)</th>
@@ -301,64 +392,6 @@
   var select = districtSelect; // 아래 search()에서 select.value / select.options를 그대로 씀
   select.value = '11680'; // 기본값: 검색량이 많을 법한 강남구
 
-  // 규제지역(투기과열지구·조정대상지역) 목록 — 2025-10-15 "주택시장 안정화
-  // 대책" 발표 기준(정책브리핑 korea.kr에서 직접 확인, 2026-08-29): 서울
-  // 25개구 전체 + 경기 12곳. 위 REGION_TREE의 구/군 코드를 그대로 재사용해서
-  // "규제지역인지"를 판단함 — 지역 목록을 페이지 안에 또 만들지 않기 위해서.
-  // 정부가 규제지역을 다시 바꾸면 이 목록도 다시 확인해야 함(자주 바뀌는 정책).
-  var REGULATED_CODES = {};
-  REGION_TREE['서울특별시'].forEach(function (r) { REGULATED_CODES[r[0]] = true; });
-  ['41290', '41210', '41131', '41133', '41135', '41117', '41111', '41115', '41173', '41465', '41430', '41450']
-    .forEach(function (c) { REGULATED_CODES[c] = true; });
-
-  // LTV(주택담보인정비율) 추정 계산 — 2026-08-29 시점 규정 기준.
-  // 무주택/1주택자: 규제지역 40%, 비규제지역 70%. 규제지역엔 집값 구간별
-  // 절대 한도(15억 이하 6억 / 15~25억 4억 / 25억 초과 2억)가 비율 계산과
-  // 별도로 또 걸려서, 둘 중 더 낮은 쪽이 실제 한도가 됨. 다주택자는 규제지역
-  // 내 신규 주담대가 원칙적으로 막혀 있음. 생애최초는 정책대출(디딤돌 등)
-  // 기준 70%까지 가능하지만, 그 상품들은 집값/소득 조건이 또 따로 있어서
-  // 이 계산기는 "정책대출을 받을 수 있다는 가정 하의 상한선"만 보여줌.
-  function calcLtv(price, lawdCd, ownCount, isFirst) {
-    var regulated = !!REGULATED_CODES[lawdCd];
-    if (regulated && ownCount >= 2) {
-      return { regulated: true, blocked: true };
-    }
-    var ratio = regulated ? 0.4 : 0.7;
-    if (isFirst) ratio = 0.7;
-    var maxByRatio = price * ratio;
-    var maxByTier = Infinity;
-    if (regulated && !isFirst) {
-      maxByTier = price <= 15 ? 6 : price <= 25 ? 4 : 2;
-    }
-    var maxLoan = Math.max(0, Math.min(maxByRatio, maxByTier));
-    return { regulated: regulated, blocked: false, ratio: ratio, maxLoan: maxLoan, ownFunds: price - maxLoan };
-  }
-
-  document.getElementById('ltvBtn').addEventListener('click', function () {
-    var price = parseFloat(document.getElementById('ltvPriceInput').value) || 0;
-    var ownCount = parseInt(document.getElementById('ltvOwnSelect').value, 10);
-    var isFirst = document.getElementById('ltvFirstCheck').checked;
-    var out = document.getElementById('ltvResult');
-    if (price <= 0) {
-      out.innerHTML = '<span style="color:var(--text-muted);">주택 가격을 먼저 입력해주세요.</span>';
-      return;
-    }
-    var lawdCd = select.value;
-    var regionLabel = citySelect.value + ' ' + select.options[select.selectedIndex].text;
-    var r = calcLtv(price, lawdCd, ownCount, isFirst);
-    if (r.blocked) {
-      out.innerHTML = '<div class="callout" style="margin:0;"><strong>' + regionLabel + '은(는) 규제지역이에요.</strong><br>규제지역에서 다주택자는 원칙적으로 신규 주택담보대출이 막혀있어요. 기존 주택 처분 조건부 예외 등은 은행에 직접 문의해보세요.</div>';
-      return;
-    }
-    out.innerHTML =
-      '<div class="callout" style="margin:0;">' +
-      '<strong>' + regionLabel + '</strong> — ' + (r.regulated ? '규제지역' : '비규제지역') + (isFirst ? ' · 생애최초' : '') + '<br>' +
-      '적용 LTV: <strong>' + Math.round(r.ratio * 100) + '%</strong><br>' +
-      '예상 최대 대출액: <strong style="color:var(--accent);">' + fmtEok(r.maxLoan * 10000) + '</strong><br>' +
-      '최소 필요 자기자금: <strong>' + fmtEok(r.ownFunds * 10000) + '</strong>' +
-      '</div>';
-  });
-
   function fmtEok(manwon) {
     return (manwon / 10000).toLocaleString(undefined, { maximumFractionDigits: 1 }) + '억';
   }
@@ -388,9 +421,100 @@
       case 'dealDate': return it.dealDate || '';
       case 'households': return it.households || -1; // 세대수 없는 항목은 정렬 시 맨 뒤로
       case 'parking': return (it.kaptInfo && parseInt(it.kaptInfo.parkingCount, 10)) || -1;
+      case 'locScore': return it._locScore == null ? -1 : it._locScore; // 계산 불가 항목은 맨 뒤로(세대수와 같은 방식)
       default: return 0;
     }
   }
+
+  // ── 입지 종합 점수 ──────────────────────────────────────────────
+  // it.nearby(worker.js의 fetchKakaoDistance 결과)에 있는 7가지 실거리를
+  // "가까울수록 높은 점수"로 바꿔서 가중합을 낸 것. cap(미터)에 도달하면 0점,
+  // 0m면 100점이 되는 선형 감소 공식을 그대로 씀.
+  var CATS = [
+    { key: 'subway', label: '지하철', cap: 1000, defaultWeight: 25 },
+    { key: 'school', label: '학교(초등)', cap: 800, defaultWeight: 20 },
+    { key: 'bus', label: '버스', cap: 300, defaultWeight: 15 },
+    { key: 'hospital', label: '병원', cap: 1500, defaultWeight: 15 },
+    { key: 'mart', label: '마트/상권', cap: 1500, defaultWeight: 15 },
+    { key: 'park', label: '공원', cap: 1000, defaultWeight: 5 },
+    { key: 'gov', label: '관공서', cap: 2000, defaultWeight: 5 }
+  ];
+  var weights = {};
+  CATS.forEach(function (c) { weights[c.key] = c.defaultWeight; });
+
+  function getCatDist(it, key) {
+    var nb = it.nearby;
+    if (!nb) return null; // Kakao API 실패/키 없음 등으로 nearby 자체가 없는 경우
+    if (key === 'school') {
+      if (!nb.schools || !nb.schools.length) return null;
+      // 초등학교만 쓰고(중/고는 입지점수에서 제외), 아직 개교 안 한
+      // "설립예정" 학교는 지금 당장 다닐 수 없는 학교라 점수 계산에서는
+      // 빼고(인근학교 칸에는 그대로 표시됨) 가장 가까운 거리를 씀.
+      var elem = nb.schools.filter(function (s) { return s.name && s.name.indexOf('초등학교') !== -1 && !s.planned; });
+      if (!elem.length) return null;
+      var nearest = elem[0];
+      elem.forEach(function (s) { if (s.dist < nearest.dist) nearest = s; });
+      return nearest.dist;
+    }
+    var entry = nb[key];
+    return (entry && entry.dist != null) ? entry.dist : null;
+  }
+
+  // 결측치(해당 데이터가 없는 항목)는 0점으로 때우지 않고 계산에서 완전히
+  // 빼고 나머지 항목 가중치로 재분배함 — 가중평균(weightedSum/totalWeight)
+  // 자체가 "존재하는 항목들의 가중치 합"으로 나누는 구조라서, 결측치 제외와
+  // 사용자가 슬라이더로 가중치를 조정하는 것이 같은 공식 하나로 처리됨.
+  function computeLocationScore(it) {
+    var weightedSum = 0, totalWeight = 0, breakdown = {};
+    CATS.forEach(function (cat) {
+      var dist = getCatDist(it, cat.key);
+      if (dist == null) { breakdown[cat.key] = null; return; }
+      var score = 100 * Math.max(0, 1 - dist / cat.cap);
+      var w = weights[cat.key] || 0;
+      weightedSum += score * w;
+      totalWeight += w;
+      breakdown[cat.key] = score;
+    });
+    // totalWeight가 0이 되는 경우: 7개 항목이 전부 결측이거나(API 실패),
+    // 사용자가 슬라이더를 전부 0으로 내린 경우 — 둘 다 "점수를 낼 수 없음"
+    // 으로 같이 처리되는 게 맞아서 null로 통일함(표에는 '—'로 보임).
+    return { score: totalWeight > 0 ? weightedSum / totalWeight : null, breakdown: breakdown };
+  }
+
+  function recomputeScores() {
+    currentItems.forEach(function (it) {
+      var r = computeLocationScore(it);
+      it._locScore = r.score;
+      it._locBreakdown = r.breakdown;
+    });
+  }
+
+  function buildWeightSliders() {
+    document.getElementById('weightSliders').innerHTML = CATS.map(function (cat) {
+      return '<div class="weight-row" style="margin-bottom:12px;">' +
+        '<div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-muted);margin-bottom:4px;">' +
+        '<span>' + cat.label + '</span><span class="weight-val" data-cat-val="' + cat.key + '">' + weights[cat.key] + '</span></div>' +
+        '<input type="range" min="0" max="100" value="' + weights[cat.key] + '" data-cat="' + cat.key + '" class="weight-slider" style="width:100%;">' +
+        '</div>';
+    }).join('');
+  }
+  // 슬라이더는 reset 버튼을 누를 때마다 innerHTML로 통째로 다시 그려지는데,
+  // 그때마다 각 input에 이벤트를 새로 붙이지 않아도 되도록 변하지 않는
+  // 부모(#weightSliders) 하나에만 이벤트를 걸어서 위임(delegation)함.
+  document.getElementById('weightSliders').addEventListener('input', function (e) {
+    if (!e.target.classList.contains('weight-slider')) return;
+    var cat = e.target.getAttribute('data-cat');
+    weights[cat] = parseInt(e.target.value, 10) || 0;
+    var valSpan = document.querySelector('.weight-val[data-cat-val="' + cat + '"]');
+    if (valSpan) valSpan.textContent = weights[cat];
+    if (currentItems.length) renderTable();
+  });
+  document.getElementById('resetWeightsBtn').addEventListener('click', function () {
+    CATS.forEach(function (cat) { weights[cat.key] = cat.defaultWeight; });
+    buildWeightSliders();
+    if (currentItems.length) renderTable();
+  });
+  buildWeightSliders();
 
   // K-APT의 educationFacility/convenientFacility는 "초등학교(신백현초등학교)
   // 중학교(신백현중학교)"처럼 카테고리(이름) 나열 텍스트만 줄 뿐, 실제 떨어진
@@ -502,10 +626,56 @@
       // (국토교통부 국가대중교통정보센터) API로 실거리를 구함.
       busText = withDist(it.nearby.bus, busText);
     }
+    // 점수를 구간별 색으로 나누는 기준 — 종합 입지점수 배지랑 아래 칸별
+    // 점수 배지가 같은 기준(70/40)을 쓰게 함수 하나로 공유함(기준이 서로
+    // 다르면 "표에선 초록인데 상세엔 빨강" 같은 모순이 생길 수 있어서).
+    function tierClass(score) {
+      if (score >= 70) return 'tier-high';
+      if (score < 40) return 'tier-low';
+      return 'tier-mid';
+    }
+    // 칸별(지하철/버스/병원/마트/공원/관공서) 점수를 작은 배지로 — null이면
+    // (그 항목 데이터가 아예 없으면) 배지를 안 보여주고 거리 텍스트만 둠.
+    function catBadge(score) {
+      if (score == null) return '';
+      return ' <span class="loc-badge ' + tierClass(score) + '" style="min-width:0; padding:1px 6px; font-size:10.5px; margin-left:4px;">' + Math.round(score) + '</span>';
+    }
+
+    // 입지점수 칸: 숫자만 덜렁 보여주면 "왜 이 점수인지" 알 수 없는
+    // 블랙박스가 돼버려서(이 사이트의 "사실을 보여주고 판단은 방문자가"
+    // 원칙에 안 맞음) — <details>/<summary>로 눌러보면(모바일에서도 탭으로
+    // 똑같이 동작함) 7개 항목 각각의 세부 점수가 바로 밑에 펼쳐지게 함.
+    var locCell = '—';
+    var b = null;
+    if (it._locScore != null) {
+      b = it._locBreakdown;
+      var parts = CATS.map(function (cat) {
+        var v = b[cat.key];
+        return cat.label + ' ' + (v == null ? '—' : Math.round(v));
+      }).join(' · ');
+      locCell = '<details style="display:inline-block;">' +
+        '<summary class="loc-badge loc-badge-main ' + tierClass(it._locScore) + '">' + Math.round(it._locScore) + '</summary>' +
+        '<div style="margin-top:4px; font-size:11px; color:var(--text-muted); white-space:normal; max-width:160px;">' + parts + '</div>' +
+        '</details>';
+    }
+    // 역세권/버스/관공서/병원/공원/상권 칸에도 해당 항목의 칸별 점수 배지를
+    // 덧붙임. 학교는 입지점수 계산에 초등학교 거리만 쓰므로, 여러 학교가
+    // 한 칸에 나열된 텍스트 뒤가 아니라 칸 맨 끝에 "초등 기준" 배지 하나로
+    // 따로 붙여서 어느 학교에 해당하는 점수인지 헷갈리지 않게 함.
+    if (b) {
+      subwayText += catBadge(b.subway);
+      busText += catBadge(b.bus);
+      govText += catBadge(b.gov);
+      hospitalText += catBadge(b.hospital);
+      parkText += catBadge(b.park);
+      facilityText += catBadge(b.mart);
+      if (b.school != null) schoolText += '<br><span style="font-size:10px; color:var(--text-muted);">초등 기준</span>' + catBadge(b.school);
+    }
     return '<tr>' +
       '<td style="text-align:left;"><strong>' + it.name + '</strong></td>' +
       '<td>' + it.dong + '</td>' +
       '<td>' + fmtEok(it.dealAmount) + '</td>' +
+      '<td>' + locCell + '</td>' +
       '<td>' + (it.households ? it.households + '세대' : '—') + '</td>' +
       '<td>' + parkingText + '</td>' +
       '<td>' + it.area.toFixed(1) + '</td>' +
@@ -525,6 +695,7 @@
   }
 
   function renderTable() {
+    recomputeScores(); // 가중치가 바뀌었을 수도 있으니 정렬 전에 항상 다시 계산
     var sorted = currentItems.slice().sort(function (a, b) {
       var av = cellValue(a, sortKey), bv = cellValue(b, sortKey);
       if (av < bv) return -1 * sortDir;

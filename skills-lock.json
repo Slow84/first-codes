@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "skills": {
+    "diagram-design": {
+      "source": "cathrynlavery/diagram-design",
+      "commit": "795eec47fd376e5dda0b9e056a49520060cd2f13",
+      "sourceType": "github",
+      "skillPath": "skills/diagram-design/SKILL.md",
+      "computedHash": "d48c9ab592486435222c760c347b99e6e27d89b103aaf6b2808b2dec2b57d466"
+    },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "computedHash": ""
+    },
+    "karpathy-guidelines": {
+      "source": "github:multica-ai/andrej-karpathy-skills",
+      "digest": "sha256:5e8a1677df986d47abaf3d42f1ce0c7427ea030f50370c52baf9ba1e2c7c3db9",
+      "agents": [
+        "claude-code",
+        "github-copilot"
+      ],
+      "mode": {
+        "claude-code": "junction",
+        "github-copilot": "junction"
+      },
+      "computedHash": ""
+    },
+    "prompt-optimizer": {
+      "source": "registry:github/prompt-optimizer",
+      "commit_sha": "e986f49695491311df2774030ebe11efabd0fb77",
+      "digest": "sha256:2586e656ebe719e02727d52b68746a2db2f608948fbcdf6b19a992ef2c6ce7ab",
+      "agents": [
+        "claude-code",
+        "github-copilot"
+      ],
+      "mode": {
+        "claude-code": "junction",
+        "github-copilot": "junction"
+      },
+      "computedHash": ""
+    }
+  }
+}

@@ -1,2 +1,6 @@
 *.exe
 *.msi
+.wrangler/
+.vscode/
+handoff2.md
+transcript.md

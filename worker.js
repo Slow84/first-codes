@@ -727,13 +727,25 @@ const KAPT_BASIS_URL = 'https://apis.data.go.kr/1613000/AptBasisInfoServiceV5/ge
 // 이 엔드포인트만 하나 더 부르면 역세권/초품아/상권이 한 번에 해결됨.
 const KAPT_DETAIL_URL = 'https://apis.data.go.kr/1613000/AptBasisInfoServiceV5/getAphusDtlInfoV5';
 const KAPT_REGION_PREFIX = 're-kapt-region:';
+const KAPT_REGION_REFRESHED_AT_KEY = 're-kapt-region-refreshed-at';
+// 2026-12-21 발견한 사고: 위 지역별 단지 목록은 60일 TTL로 저장되는데, 예전엔
+// /api/real-estate-apt-list-refresh를 관리자가 수동으로 한 번 호출해야만 채워지고
+// 그 뒤로는 자동 갱신이 전혀 없었음 — 60일 안에 아무도 다시 호출하지 않으면 조용히
+// 만료되고, handleRealEstateSearch는 이 목록이 없으면 에러 없이 그냥 세대수/입지점수/
+// 역세권 등 enrichment 블록 전체를 건너뛰어서 검색 결과의 해당 칼럼들이 전부 "—"로만
+// 나오는 상태가 됨(실제로 겪음: 라이브 API 응답 100개 항목을 떠서 확인한 결과
+// kaptInfo/nearby/households 필드가 단 하나도 없었음 — null이 아니라 아예 없었음,
+// 즉 목록이 없어서 블록 자체가 안 돈 것). 사람이 깜빡해도 60일 TTL 안에 스스로
+// 되살아나도록, 이미 매시간 도는 cron(scheduled 아래)에서 마지막 갱신이 45일(TTL의
+// 여유분)을 넘었으면 자동으로 다시 받아오게 함.
+const KAPT_REGION_REFRESH_MAX_AGE_MS = 45 * 24 * 60 * 60 * 1000;
 
-async function handleRealEstateAptListRefresh(request, env) {
-  let body;
-  try { body = await request.json(); } catch (e) { return json({ error: '잘못된 요청이에요.' }, 400); }
-  if (!isAdmin(env, (body.admin || '').toString())) return json({ error: '권한이 없어요.' }, 403);
-  if (!env.MOLIT_API_KEY) return json({ error: '서비스키가 설정되지 않았어요.' }, 502);
-
+// data.go.kr 전체 단지 목록(22,288건 안팎)을 받아서 지역별로 쪼개 KV에 저장함 —
+// 관리자 수동 트리거(handleRealEstateAptListRefresh)와 cron 자동 트리거
+// (maybeAutoRefreshKaptRegionList) 둘 다 이 함수 하나를 공유해서, 두 경로가
+// 서로 다르게 동작하는 일(규칙 9의 "같은 로직은 한 곳에서만" 원칙)이 없게 함.
+async function refreshKaptRegionList(env) {
+  if (!env.MOLIT_API_KEY) return { ok: false, error: '서비스키가 설정되지 않았어요.' };
   const molitKey = env.MOLIT_API_KEY.indexOf('%') !== -1 ? decodeURIComponent(env.MOLIT_API_KEY) : env.MOLIT_API_KEY;
   const byRegion = {}; // lawdCd(5자리) -> [[kaptName, kaptCode], ...]
   let page = 1;
@@ -760,10 +772,30 @@ async function handleRealEstateAptListRefresh(request, env) {
     await Promise.all(regionCodes.map(function (code) {
       return env.DATA.put(KAPT_REGION_PREFIX + code, JSON.stringify(byRegion[code]), { expirationTtl: 60 * 60 * 24 * 60 }); // 60일 — 새 단지가 자주 생기는 데이터는 아님
     }));
-    return json({ ok: true, totalFetched: fetched, regions: regionCodes.length });
+    await env.DATA.put(KAPT_REGION_REFRESHED_AT_KEY, String(Date.now()), { expirationTtl: 60 * 60 * 24 * 60 });
+    return { ok: true, totalFetched: fetched, regions: regionCodes.length };
   } catch (e) {
-    return json({ error: '단지 목록을 가져오지 못했어요.', detail: fetched }, 502);
+    return { ok: false, error: '단지 목록을 가져오지 못했어요.', detail: fetched };
   }
+}
+
+async function handleRealEstateAptListRefresh(request, env) {
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ error: '잘못된 요청이에요.' }, 400); }
+  if (!isAdmin(env, (body.admin || '').toString())) return json({ error: '권한이 없어요.' }, 403);
+  const result = await refreshKaptRegionList(env);
+  if (!result.ok) return json({ error: result.error, detail: result.detail }, 502);
+  return json({ ok: true, totalFetched: result.totalFetched, regions: result.regions });
+}
+
+// cron에서 매시간 호출됨 — 마지막 갱신 시각이 없거나(목록 자체가 없던 적이 없음) 너무
+// 오래됐으면(45일 초과) 조용히 다시 받아옴. 충분히 최신이면 아무 것도 안 해서, 매번
+// data.go.kr에 3만 건짜리 전체 목록을 불필요하게 다시 받는 낭비를 막음.
+async function maybeAutoRefreshKaptRegionList(env) {
+  const raw = await env.DATA.get(KAPT_REGION_REFRESHED_AT_KEY);
+  const last = raw ? parseInt(raw, 10) : 0;
+  if (Date.now() - last < KAPT_REGION_REFRESH_MAX_AGE_MS) return;
+  await refreshKaptRegionList(env);
 }
 
 // 단지코드로 세대수 + 도로명주소 조회 — kaptCode별로 오래 캐시(둘 다 거의
@@ -1657,11 +1689,15 @@ export default {
   },
 
   // Cron Trigger — see wrangler.toml `[triggers]`. Runs hourly to log one
-  // 긍정/부정 뉴스 발생수 point (see computeNewsStatPoint above), and to
+  // 긍정/부정 뉴스 발생수 point (see computeNewsStatPoint above), to
   // refresh the 빗썸 시간대별 등락률 데이터(위 refreshBithumbHourlyData) so it
-  // stays current without anyone needing to manually trigger it.
+  // stays current without anyone needing to manually trigger it, and to
+  // auto-refresh the K-APT 단지 목록 (위 maybeAutoRefreshKaptRegionList) before
+  // its 60-day KV TTL expires — this used to be manual-only and silently
+  // broke the real-estate search's enrichment columns once it expired.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(logNewsStatPoint(env));
     ctx.waitUntil(refreshBithumbHourlyData(env));
+    ctx.waitUntil(maybeAutoRefreshKaptRegionList(env));
   }
 };

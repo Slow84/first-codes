@@ -12,3 +12,5 @@ CLAUDE.md
 MD
 .agents
 skills-lock.json
+
+deploy.ps1
