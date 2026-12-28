@@ -2,11 +2,13 @@
   var el = document.getElementById('visitorStats');
   if (!el) return;
 
+  var ko = document.documentElement.lang === 'ko';
+
   function render(data) {
     el.innerHTML =
-      '<span>Today <strong>' + data.today.toLocaleString() + '</strong></span>' +
+      '<span>' + (ko ? '오늘' : 'Today') + ' <strong>' + data.today.toLocaleString() + '</strong></span>' +
       '<span class="visitor-sep">·</span>' +
-      '<span>This week <strong>' + data.week.toLocaleString() + '</strong></span>';
+      '<span>' + (ko ? '이번 주' : 'This week') + ' <strong>' + data.week.toLocaleString() + '</strong></span>';
   }
 
   function load() {

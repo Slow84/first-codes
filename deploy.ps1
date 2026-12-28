@@ -14,9 +14,9 @@ if ($LASTEXITCODE -ne 0) { Write-Host '[실패] wrangler deploy 오류' -Foregro
 
 # 3) 검증할 주소 목록 (새 페이지를 만들면 여기에 한 줄 추가!)
 $paths = @(
-  '/', '/economy/', '/life/', '/crypto/', '/etc/', '/real-estate/',
+  '/', '/ko/', '/economy/', '/life/', '/crypto/', '/etc/', '/real-estate/',
   '/privacy.html', '/inquiry.html', '/sitemap.html', '/ads.txt',
-  '/assets/nav.js', '/assets/style.css'
+  '/assets/nav.js', '/assets/style.css', '/assets/hero-stars.js'
 )
 Start-Sleep -Seconds 3   # 전 세계 서버에 퍼지는 시간을 잠깐 기다림
 $fail = 0

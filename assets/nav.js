@@ -7,6 +7,26 @@
     }
   } catch (e) {}
 
+  // the homepage exists in English (/) and Korean (/ko/). remember which one
+  // the visitor used last, so the logo and "home" links on inner pages lead back to it.
+  // inner pages are Korean, so the Korean homepage is the default there.
+  var isEnglish = document.documentElement.lang === 'en';
+  var path = location.pathname.replace(/index(\.html)?$/, '');
+  var isKoHome = path === '/ko/' || path === '/ko';
+
+  function setupHomeLanguage() {
+    try {
+      if (path === '/') localStorage.setItem('sloworld-lang', 'en');
+      else if (isKoHome) localStorage.setItem('sloworld-lang', 'ko');
+    } catch (e) {}
+    if (path === '/' || isKoHome) return;
+    var lang = null;
+    try { lang = localStorage.getItem('sloworld-lang'); } catch (e) {}
+    document.querySelectorAll('a[href="/index.html"]').forEach(function (el) {
+      el.setAttribute('href', lang === 'en' ? '/' : '/ko/');
+    });
+  }
+
   function closeAllMega(except) {
     document.querySelectorAll('.nav-item.open').forEach(function (el) {
       if (el !== except) el.classList.remove('open');
@@ -48,7 +68,7 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'theme-toggle';
-      btn.setAttribute('aria-label', '다크모드 전환');
+      btn.setAttribute('aria-label', isEnglish ? 'Toggle dark mode' : '다크모드 전환');
       btn.innerHTML =
         '<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>' +
         '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>';
@@ -59,12 +79,13 @@
     });
   }
 
+  // `ko` labels are used on the Korean homepage, whose top menu is Korean too
   var MOBILE_LINKS = [
-    { href: '/economy/index.html', label: 'Economy' },
-    { href: '/life/index.html', label: 'Life' },
-    { href: '/crypto/index.html', label: 'Crypto' },
-    { href: '/real-estate/index.html', label: 'Real Estate' },
-    { href: '/etc/index.html', label: 'Etc' }
+    { href: '/economy/index.html', label: 'Economy', ko: '경제' },
+    { href: '/life/index.html', label: 'Life', ko: '생활' },
+    { href: '/crypto/index.html', label: 'Crypto', ko: '코인' },
+    { href: '/real-estate/index.html', label: 'Real Estate', ko: '부동산' },
+    { href: '/etc/index.html', label: 'Etc', ko: '기타' }
   ];
 
   function setupMobileMenu() {
@@ -74,14 +95,14 @@
       var hamburger = document.createElement('button');
       hamburger.type = 'button';
       hamburger.className = 'hamburger-toggle';
-      hamburger.setAttribute('aria-label', '메뉴 열기');
+      hamburger.setAttribute('aria-label', isEnglish ? 'Open menu' : '메뉴 열기');
       hamburger.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
       navInner.appendChild(hamburger);
 
       var panel = document.createElement('div');
       panel.className = 'mobile-panel';
       panel.innerHTML = MOBILE_LINKS.map(function (l) {
-        return '<a href="' + l.href + '">' + l.label + '</a>';
+        return '<a href="' + l.href + '">' + (isKoHome ? l.ko : l.label) + '</a>';
       }).join('');
 
       var topbar = navInner.closest('.topbar');
@@ -101,6 +122,7 @@
 
   // script is loaded with `defer`, so the DOM is already parsed by the time
   // this runs — call directly instead of waiting on DOMContentLoaded.
+  setupHomeLanguage();
   setupMegaMenus();
   removeTopNavCta();
   setupMobileMenu();

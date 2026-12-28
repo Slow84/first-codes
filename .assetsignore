@@ -14,3 +14,12 @@ MD
 skills-lock.json
 
 deploy.ps1
+HANDOFF.md
+handoff2.md
+transcript.md
+.env
+.env.*
+.dev.vars
+*인수인계.md
+.vscode
+images/hero-toddler-meal.jpg

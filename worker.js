@@ -1538,12 +1538,13 @@ function matchCoinForStats(title, coins) {
   return null;
 }
 
-async function fetchAnchorPriceForStats(coinId, pubDateMs) {
+async function fetchAnchorPriceForStats(env, coinId, pubDateMs) {
   const from = Math.floor(pubDateMs / 1000);
   const to = Math.floor(Date.now() / 1000);
   if (to - from < 300) return null;
   try {
-    const r = await fetch('https://api.coingecko.com/api/v3/coins/' + coinId + '/market_chart/range?vs_currency=usd&from=' + from + '&to=' + to + '&x_cg_demo_api_key=CG-FMfLVSBE5qcpYQ2R9RYTVogy');
+    const keyParam = env.COINGECKO_API_KEY ? '&x_cg_demo_api_key=' + env.COINGECKO_API_KEY : '';
+    const r = await fetch('https://api.coingecko.com/api/v3/coins/' + coinId + '/market_chart/range?vs_currency=usd&from=' + from + '&to=' + to + keyParam);
     if (!r.ok) return null;
     const data = await r.json();
     const prices = data && data.prices;
@@ -1558,8 +1559,9 @@ async function computeNewsStatPoint(env) {
   const items = newsRaw ? (JSON.parse(newsRaw).items || []) : [];
   if (!items.length) return null;
 
+  const marketsKeyParam = env.COINGECKO_API_KEY ? '&x_cg_demo_api_key=' + env.COINGECKO_API_KEY : '';
   const pages = await Promise.all([1, 2, 3, 4].map(function (page) {
-    return fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=' + page + '&price_change_percentage=24h&x_cg_demo_api_key=CG-FMfLVSBE5qcpYQ2R9RYTVogy')
+    return fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=' + page + '&price_change_percentage=24h' + marketsKeyParam)
       .then(function (r) { return r.ok ? r.json() : []; })
       .catch(function () { return []; });
   }));
@@ -1572,7 +1574,7 @@ async function computeNewsStatPoint(env) {
 
   let pos = 0, neg = 0;
   await Promise.all(matched.map(async function (m) {
-    const anchor = await fetchAnchorPriceForStats(m.coin.id, new Date(m.item.pubDate).getTime());
+    const anchor = await fetchAnchorPriceForStats(env, m.coin.id, new Date(m.item.pubDate).getTime());
     if (anchor == null || !m.coin.current_price) return;
     const pct = (m.coin.current_price - anchor) / anchor * 100;
     if (pct >= NEWS_STAT_MIN_ABS_PCT) pos++;
