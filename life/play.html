@@ -21,19 +21,19 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "y7qtol68rr");
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=1798429211">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/style.css?v=1798523592">
 </head>
 <body>
 
+<div class="page-wrap">
 <nav class="topbar">
   <div class="nav-inner">
     <a href="/index.html" class="logo">sloworld</a>
     <div class="nav-links">
       <div class="nav-item">
-        <button type="button">Economy</button>
+        <button type="button">경제</button>
         <div class="mega">
           <div class="mega-cols">
             <div>
@@ -56,7 +56,7 @@
       </div>
 
       <div class="nav-item">
-        <button type="button">Life</button>
+        <button type="button">생활</button>
         <div class="mega narrow">
           <div class="mega-cols one-col">
             <div>
@@ -69,7 +69,7 @@
       </div>
 
       <div class="nav-item">
-        <button type="button">Crypto</button>
+        <button type="button">코인</button>
         <div class="mega narrow">
           <div class="mega-cols one-col">
             <div>
@@ -84,7 +84,7 @@
       </div>
 
       <div class="nav-item">
-        <button type="button">Real Estate</button>
+        <button type="button">부동산</button>
         <div class="mega narrow">
           <div class="mega-cols one-col">
             <div>
@@ -96,7 +96,21 @@
       </div>
 
       <div class="nav-item">
-        <button type="button">Etc</button>
+        <button type="button">AI</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">AI</div>
+              <a class="mega-link" href="/ai/tips.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0012 3z"/></svg></span><span><strong>AI 사용 팁</strong><span>원하는 답을 받는 질문법</span></span></a>
+              <a class="mega-link" href="/ai/programs.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M12 7.5v5.5M9.5 10.7l2.5 2.5 2.5-2.5M8 20.5h8"/></svg></span><span><strong>AI 프로그램 설치</strong><span>설치 순서와 처음 쓰는 법</span></span></a>
+              <a class="mega-link" href="/ai/weekly.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></span><span><strong>AI 주간 개발동향</strong><span>한 주 소식을 쉬운 말로</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">기타</button>
         <div class="mega narrow">
           <div class="mega-cols one-col">
             <div>
@@ -111,17 +125,14 @@
     <a href="/inquiry.html" class="nav-cta">제휴 문의</a>
   </div>
 </nav>
-
-<section class="section">
-  <div class="section-inner" style="text-align: center;">
-    <span class="eyebrow">생활 · 0~7세 놀이활동</span>
-    <h1 style="font-size: 34px;">오늘은 뭐 하고 놀까?</h1>
-    <p style="font-size: 15px; color: var(--text-muted); margin: 14px 0 0;">연령대를 고르고 버튼을 누르면, 발달에 도움이 되는 놀이활동을 추천해드려요.</p>
+<header class="page-hero tool-hero">
+  <div>
+    <div class="crumb"><a href="/life/index.html">생활</a> / 0~7세 놀이활동</div>
+    <h1>오늘은 뭐 하고 놀까?</h1>
+    <p class="lead">연령대를 고르고 버튼을 누르면, 발달에 도움이 되는 놀이활동을 추천해드려요.</p>
   </div>
-</section>
+  <div class="tool-side">
 
-<section class="section soft" style="padding-top: 0;">
-  <div class="picker-wrap">
     <div class="age-picker" id="age-picker" style="margin-bottom: 16px;"></div>
     <div class="tool-card">
       <div class="result-tags" id="result-tags"></div>
@@ -147,10 +158,10 @@
       </div>
     </div>
   </div>
-</section>
+</header>
+</div>
 
-<section class="section">
-  <div class="section-inner">
+<main class="tool-body">
     <div class="tabs">
       <button class="tab-btn active" data-tab="dev" onclick="switchTab('dev')">발달 포인트</button>
       <button class="tab-btn" data-tab="safety" onclick="switchTab('safety')">안전 수칙</button>
@@ -166,7 +177,7 @@
         <li style="margin-bottom: 10px;"><strong>5~7세</strong> — 논리적 사고와 표현력이 발달해요. 규칙이 있는 게임이나 탐구형 놀이에 흥미를 느껴요.</li>
       </ul>
       <div class="callout">
-        <strong>ℹ 참고</strong>
+        <strong>참고</strong>
         발달 속도는 아이마다 차이가 커요. 연령 구분은 참고용일 뿐이니, 아이가 흥미를 보이는 놀이 위주로 자유롭게 활용해주세요.
       </div>
     </div>
@@ -190,12 +201,17 @@
     <div class="disclaimer" style="max-width: 720px;">
       이 페이지의 정보는 일반적인 육아 정보 제공을 목적으로 하며, 전문적인 발달 상담을 대체하지 않습니다. 발달이 염려되는 경우 소아청소년과 전문의와 상담하시길 권장합니다.
     </div>
-  </div>
-</section>
+</main>
 
-<footer class="pagefoot">
-  <span>sloworld</span>
-  <span><a href="/sitemap.html">사이트맵</a> · <a href="/privacy.html">개인정보처리방침</a></span>
+<footer class="sitefoot">
+  <div>
+    <div><a class="logo" href="/index.html">sloworld</a><p>느리지만, 꾸준히 쌓아갑니다.</p></div>
+    <div><b>경제</b><a href="/economy/index.html">경제 상식 16편</a></div>
+    <div><b>생활</b><a href="/life/menu.html">오늘 저녁 메뉴</a><a href="/life/play.html">연령별 놀이</a><a href="/life/where-to-play.html">어디서 놀까</a><a href="/life/cooking-game.html">요리놀이</a><a href="/life/stay.html">숙박 탐색기</a></div>
+    <div><b>코인·부동산</b><a href="/crypto/market.html">코인 시총·현황</a><a href="/crypto/news.html">코인 뉴스</a><a href="/crypto/index.html">코인 전체</a><a href="/real-estate/index.html">부동산 지표</a><a href="/real-estate/upgrade.html">아파트 찾기</a></div>
+    <div><b>AI·기타</b><a href="/ai/tips.html">AI 사용 팁</a><a href="/ai/programs.html">AI 프로그램 설치</a><a href="/ai/weekly.html">AI 주간 개발동향</a><a href="/etc/lotto.html">로또 번호</a><a href="/etc/youtube.html">인기영상</a></div>
+    <div><b>안내</b><a href="/sitemap.html">사이트맵</a><a href="/inquiry.html">문의하기</a><a href="/privacy.html">개인정보처리방침</a></div>
+  </div>
 </footer>
 
 <script>
@@ -286,7 +302,7 @@
 
   renderAgeButtons();
 </script>
-<script src="/assets/nav.js?v=1798429211" defer></script>
+<script src="/assets/nav.js?v=1798523137" defer></script>
 
 </body>
 </html>

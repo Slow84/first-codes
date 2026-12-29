@@ -29,7 +29,9 @@
 
   function closeAllMega(except) {
     document.querySelectorAll('.nav-item.open').forEach(function (el) {
-      if (el !== except) el.classList.remove('open');
+      if (el === except) return;
+      el.classList.remove('open');
+      el.querySelector('button').setAttribute('aria-expanded', 'false');
     });
   }
 
@@ -37,14 +39,24 @@
     document.querySelectorAll('.nav-item').forEach(function (item) {
       var btn = item.querySelector('button');
       if (!btn) return;
+      btn.setAttribute('aria-expanded', 'false');
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
         var isOpen = item.classList.contains('open');
         closeAllMega();
-        if (!isOpen) item.classList.add('open');
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
       });
     });
     document.addEventListener('click', function () { closeAllMega(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = document.querySelector('.nav-item.open > button');
+      closeAllMega();
+      if (open) open.focus();
+    });
   }
 
   function currentTheme() {
@@ -79,12 +91,13 @@
     });
   }
 
-  // `ko` labels are used on the Korean homepage, whose top menu is Korean too
+  // every page except the English homepage is Korean, so it uses the `ko` labels
   var MOBILE_LINKS = [
     { href: '/economy/index.html', label: 'Economy', ko: '경제' },
     { href: '/life/index.html', label: 'Life', ko: '생활' },
     { href: '/crypto/index.html', label: 'Crypto', ko: '코인' },
     { href: '/real-estate/index.html', label: 'Real Estate', ko: '부동산' },
+    { href: '/ai/index.html', label: 'AI', ko: 'AI' },
     { href: '/etc/index.html', label: 'Etc', ko: '기타' }
   ];
 
@@ -102,7 +115,7 @@
       var panel = document.createElement('div');
       panel.className = 'mobile-panel';
       panel.innerHTML = MOBILE_LINKS.map(function (l) {
-        return '<a href="' + l.href + '">' + (isKoHome ? l.ko : l.label) + '</a>';
+        return '<a href="' + l.href + '">' + (isEnglish ? l.label : l.ko) + '</a>';
       }).join('');
 
       var topbar = navInner.closest('.topbar');

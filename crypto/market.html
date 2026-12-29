@@ -21,19 +21,19 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "y7qtol68rr");
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=1798429211">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/style.css?v=1798523592">
 </head>
 <body>
 
+<div class="page-wrap">
 <nav class="topbar">
   <div class="nav-inner">
     <a href="/index.html" class="logo">sloworld</a>
     <div class="nav-links">
       <div class="nav-item">
-        <button type="button">Economy</button>
+        <button type="button">경제</button>
         <div class="mega">
           <div class="mega-cols">
             <div>
@@ -56,7 +56,7 @@
       </div>
 
       <div class="nav-item">
-        <button type="button">Life</button>
+        <button type="button">생활</button>
         <div class="mega narrow">
           <div class="mega-cols one-col">
             <div>
@@ -69,7 +69,7 @@
       </div>
 
       <div class="nav-item">
-        <button type="button">Crypto</button>
+        <button type="button">코인</button>
         <div class="mega narrow">
           <div class="mega-cols one-col">
             <div>
@@ -84,7 +84,7 @@
       </div>
 
       <div class="nav-item">
-        <button type="button">Real Estate</button>
+        <button type="button">부동산</button>
         <div class="mega narrow">
           <div class="mega-cols one-col">
             <div>
@@ -96,7 +96,21 @@
       </div>
 
       <div class="nav-item">
-        <button type="button">Etc</button>
+        <button type="button">AI</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">AI</div>
+              <a class="mega-link" href="/ai/tips.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0012 3z"/></svg></span><span><strong>AI 사용 팁</strong><span>원하는 답을 받는 질문법</span></span></a>
+              <a class="mega-link" href="/ai/programs.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M12 7.5v5.5M9.5 10.7l2.5 2.5 2.5-2.5M8 20.5h8"/></svg></span><span><strong>AI 프로그램 설치</strong><span>설치 순서와 처음 쓰는 법</span></span></a>
+              <a class="mega-link" href="/ai/weekly.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></span><span><strong>AI 주간 개발동향</strong><span>한 주 소식을 쉬운 말로</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">기타</button>
         <div class="mega narrow">
           <div class="mega-cols one-col">
             <div>
@@ -111,14 +125,17 @@
     <a href="/inquiry.html" class="nav-cta">제휴 문의</a>
   </div>
 </nav>
+<header class="page-hero">
+    <div class="crumb"><a href="/crypto/index.html">코인</a></div>
+    <h1>시총 및 현황분석</h1>
+</header>
+</div>
 
+<main class="page">
 <section class="section">
   <div class="section-inner">
-    <div class="breadcrumb"><a href="/crypto/index.html">Crypto</a> / 시총 및 현황분석</div>
-    <span class="eyebrow">CRYPTO</span>
-    <h1 style="font-size: 30px; max-width: 24ch;">시총 및 현황분석</h1>
 
-    <h2 style="font-size: 17px; margin: 40px 0 16px;">주요 코인 차트</h2>
+    <h2>주요 코인 차트</h2>
     <div class="chart-grid" id="coinCharts">
       <div class="chart-card" data-coin-card="BTCUSDT"><h4>비트코인 (BTC)</h4></div>
       <div class="chart-card" data-coin-card="ETHUSDT"><h4>이더리움 (ETH)</h4></div>
@@ -126,14 +143,14 @@
       <div class="chart-card" data-coin-card="BNBUSDT"><h4>바이낸스코인 (BNB)</h4></div>
     </div>
 
-    <h2 style="font-size: 17px; margin: 40px 0 16px;">비트코인 도미넌스 · 코인 전체 시가총액</h2>
+    <h2>비트코인 도미넌스 · 코인 전체 시가총액</h2>
     <div class="chart-grid">
       <div class="chart-card"><h4>비트코인 도미넌스 (BTC.D)</h4><div data-tv-symbol="CRYPTOCAP:BTC.D"></div></div>
       <div class="chart-card"><h4>코인 전체 시가총액</h4><div data-tv-symbol="CRYPTOCAP:TOTAL"></div></div>
     </div>
-    <p class="disclaimer" style="background: var(--accent-soft); color: var(--accent);">비트코인 도미넌스가 하락하면 보통 알트코인 시총이 BTC 대비 커지고 있다는 신호로 해석돼요.</p>
+    <p class="callout">비트코인 도미넌스가 하락하면 보통 알트코인 시총이 BTC 대비 커지고 있다는 신호로 해석돼요.</p>
 
-    <h2 style="font-size: 17px; margin: 40px 0 16px;">급등 · 급락 TOP5 <span style="font-weight:500; color:var(--text-muted); font-size:12.5px;">(24시간 기준, 시총 상위 100개 코인 중)</span></h2>
+    <h2>급등 · 급락 TOP5 <span class="h-note">24시간 기준, 시총 상위 100개 코인 중</span></h2>
     <div class="rank-grid">
       <div class="tool-card">
         <div class="mega-col-title">급등 TOP5</div>
@@ -155,7 +172,7 @@
       </div>
     </div>
 
-    <h2 style="font-size: 17px; margin: 40px 0 16px;">DeFi TVL (예치자산총액)</h2>
+    <h2>DeFi TVL (예치자산총액)</h2>
     <div class="stat-grid stat-grid-3" id="tvlStats">
       <div><div class="stat-label">현재 TVL</div><div class="stat-value" id="tvlNow">-</div></div>
       <div><div class="stat-label">24시간 변동</div><div class="stat-value" id="tvl24h">-</div></div>
@@ -165,9 +182,9 @@
       <div class="range-tabs" id="tvlTabs"></div>
       <canvas class="price-canvas" id="tvlChart"></canvas>
     </div>
-    <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px;">출처: DeFiLlama</p>
+    <p class="note">출처: DeFiLlama</p>
 
-    <h3 style="font-size: 15px; margin: 28px 0 12px;">TVL 버블 차트 <span style="font-weight:500; color:var(--text-muted); font-size:12.5px;">(원 크기 = 선택한 기간(일/주) TVL 증감액, 초록 = 증가·빨강 = 감소, 진할수록 변동폭 큼 · 현재 총액은 탭하면 뜨는 말풍선에서 · 드래그 이동, 두 손가락 확대·축소, 클릭하면 DeFiLlama 상세 페이지로)</span></h3>
+    <h3>TVL 버블 차트 <span class="h-note">원 크기 = 선택한 기간(일/주) TVL 증감액, 초록 = 증가·빨강 = 감소, 진할수록 변동폭 큼 · 현재 총액은 탭하면 뜨는 말풍선에서 · 드래그 이동, 두 손가락 확대·축소, 클릭하면 DeFiLlama 상세 페이지로</span></h3>
     <div class="tabs" id="tvlBubbleRangeTabs">
       <button type="button" class="tab-btn active" data-bubble-range="1d">일</button>
       <button type="button" class="tab-btn" data-bubble-range="7d">주</button>
@@ -176,17 +193,17 @@
       <canvas id="tvlBubbleChart" class="bubble-canvas"></canvas>
     </div>
 
-    <h3 style="font-size: 15px; margin: 28px 0 12px;">TVL 상위 프로토콜</h3>
+    <h3>TVL 상위 프로토콜</h3>
     <div class="table-wrap">
       <table class="data-table" id="tvlRankTable">
         <thead><tr><th data-sort="name">프로토콜</th><th data-sort="category">분류</th><th data-sort="tvl">TVL</th><th data-sort="change_1d">24H변동</th><th data-sort="change_7d">7일변동</th></tr></thead>
         <tbody id="tvlRankBody"><tr><td colspan="5" class="loading-note">불러오는 중...</td></tr></tbody>
       </table>
     </div>
-    <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px;">출처: DeFiLlama · 거래소(CEX) 예치자산은 제외했어요</p>
+    <p class="note">출처: DeFiLlama · 거래소(CEX) 예치자산은 제외했어요</p>
 
-    <h2 style="font-size: 17px; margin: 40px 0 16px;">스테이블코인(USDT · USDC) 발행량 추이</h2>
-    <p class="disclaimer" style="background: var(--accent-soft); color: var(--accent);">지갑 간 실시간 이동(온체인 송금) 추적은 무료 API로는 제공되지 않아요. 대신 "전체 발행량(시가총액)이 늘고 있는지 줄고 있는지"로 자금 유입·유출 신호를 대신 보여드려요 — 발행량 증가는 보통 코인시장으로 자금이 들어오고 있다는 신호로 해석돼요.</p>
+    <h2>스테이블코인(USDT · USDC) 발행량 추이</h2>
+    <p class="callout">지갑 간 실시간 이동(온체인 송금) 추적은 무료 API로는 제공되지 않아요. 대신 "전체 발행량(시가총액)이 늘고 있는지 줄고 있는지"로 자금 유입·유출 신호를 대신 보여드려요 — 발행량 증가는 보통 코인시장으로 자금이 들어오고 있다는 신호로 해석돼요.</p>
     <div class="chart-grid">
       <div class="chart-card">
         <h4>USDT 시가총액 <span id="usdtChg" style="float:right;"></span></h4>
@@ -203,18 +220,25 @@
         <p id="usdcChartStatus" class="loading-note"></p>
       </div>
     </div>
-    <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px;">출처: CoinGecko</p>
-    <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 32px;">참고: 투자 조언이 아닌 참고용 자료이며, TradingView·CoinGecko·DeFiLlama 데이터를 실시간으로 가져옵니다.</p>
+    <p class="note">출처: CoinGecko</p>
+    <p class="note">참고: 투자 조언이 아닌 참고용 자료이며, TradingView·CoinGecko·DeFiLlama 데이터를 실시간으로 가져옵니다.</p>
   </div>
 </section>
+</main>
 
-<footer class="pagefoot">
-  <span>sloworld</span>
-  <span><a href="/sitemap.html">사이트맵</a> · <a href="/privacy.html">개인정보처리방침</a></span>
+<footer class="sitefoot">
+  <div>
+    <div><a class="logo" href="/index.html">sloworld</a><p>느리지만, 꾸준히 쌓아갑니다.</p></div>
+    <div><b>경제</b><a href="/economy/index.html">경제 상식 16편</a></div>
+    <div><b>생활</b><a href="/life/menu.html">오늘 저녁 메뉴</a><a href="/life/play.html">연령별 놀이</a><a href="/life/where-to-play.html">어디서 놀까</a><a href="/life/cooking-game.html">요리놀이</a><a href="/life/stay.html">숙박 탐색기</a></div>
+    <div><b>코인·부동산</b><a href="/crypto/market.html">코인 시총·현황</a><a href="/crypto/news.html">코인 뉴스</a><a href="/crypto/index.html">코인 전체</a><a href="/real-estate/index.html">부동산 지표</a><a href="/real-estate/upgrade.html">아파트 찾기</a></div>
+    <div><b>AI·기타</b><a href="/ai/tips.html">AI 사용 팁</a><a href="/ai/programs.html">AI 프로그램 설치</a><a href="/ai/weekly.html">AI 주간 개발동향</a><a href="/etc/lotto.html">로또 번호</a><a href="/etc/youtube.html">인기영상</a></div>
+    <div><b>안내</b><a href="/sitemap.html">사이트맵</a><a href="/inquiry.html">문의하기</a><a href="/privacy.html">개인정보처리방침</a></div>
+  </div>
 </footer>
 
-<script src="/assets/nav.js?v=1798429211" defer></script>
+<script src="/assets/nav.js?v=1798523137" defer></script>
 <script src="/assets/tv-widget.js" defer></script>
-<script src="/assets/crypto-market.js?v=1787576940" defer></script>
+<script src="/assets/crypto-market.js?v=1798509691" defer></script>
 </body>
 </html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 프로그램 설치와 사용법 · sloworld</title>
+<meta name="description" content="ChatGPT, Claude, Gemini, Codex, Claude Code, Antigravity, Grok Build(예전 Cursor) 설치 방법과 처음 쓰는 법">
+<meta name="google-adsense-account" content="ca-pub-2127159739328027">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2127159739328027" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M4DDJN0X0N"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag("js", new Date());
+  gtag("config", "G-M4DDJN0X0N");
+</script>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "y7qtol68rr");
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/style.css?v=1798523592">
+<link rel="stylesheet" href="/assets/ai.css?v=1798531223">
+</head>
+<body>
+
+<div class="page-wrap">
+<nav class="topbar">
+  <div class="nav-inner">
+    <a href="/index.html" class="logo">sloworld</a>
+    <div class="nav-links">
+      <div class="nav-item">
+        <button type="button">경제</button>
+        <div class="mega">
+          <div class="mega-cols">
+            <div>
+              <div class="mega-col-title">투자 기초</div>
+              <a class="mega-link" href="/economy/what-is-stock.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M21 7v6h-6"/></svg></span><span><strong>주식이란 무엇인가</strong><span>회사의 주인이 되는 방법</span></span></a>
+              <a class="mega-link" href="/economy/what-is-crypto.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg></span><span><strong>암호화폐란 무엇인가</strong><span>코인의 기본 원리</span></span></a>
+              <a class="mega-link" href="/economy/what-is-etf.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span><strong>ETF란 무엇인가</strong><span>초보자를 위한 가이드</span></span></a>
+              <a class="mega-link" href="/economy/diversification.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg></span><span><strong>분산투자가 필요한 이유</strong><span>달걀은 한 바구니에 담지 않기</span></span></a>
+            </div>
+            <div>
+              <div class="mega-col-title">생활 속 경제</div>
+              <a class="mega-link" href="/economy/inflation.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r="0.5" fill="currentColor"/></svg></span><span><strong>인플레이션이란</strong><span>물가가 오른다는 것의 진짜 의미</span></span></a>
+              <a class="mega-link" href="/economy/interest-rate.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span><strong>금리와 우리 생활</strong><span>대출이자는 왜 같이 오를까</span></span></a>
+              <a class="mega-link" href="/economy/credit-score.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><span><strong>신용점수 관리법</strong><span>대출 이자를 좌우하는 숫자</span></span></a>
+              <a class="mega-link" href="/economy/emergency-fund.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none"/></svg></span><span><strong>비상금은 얼마나</strong><span>급할 때 나를 지켜주는 돈</span></span></a>
+            </div>
+          </div>
+          <a class="mega-foot" href="/economy/index.html">경제 상식 전체 보기 →</a>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">생활</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">육아 · 가정생활</div>
+              <a class="mega-link" href="/life/menu.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span><strong>오늘 저녁 뭐 해줄까</strong><span>1~3세 유아식 저녁메뉴 추천기</span></span></a>
+              <a class="mega-link" href="/life/play.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4V8z"/></svg></span><span><strong>오늘은 뭐 하고 놀까</strong><span>연령별 놀이활동 추천기</span></span></a><a class="mega-link" href="/life/where-to-play.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s7-7.5 7-12a7 7 0 10-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span><strong>오늘은 어디서 놀까</strong><span>키즈카페·실내놀이터 지도·앱 모음</span></span></a><a class="mega-link" href="/life/cooking-game.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M6 13a6 6 0 0112 0"/><path d="M9 3.5c0 1-.6 1.5-.6 2.5M12 2.5c0 1.2-.7 1.7-.7 2.8M15 3.5c0 1-.6 1.5-.6 2.5"/></svg></span><span><strong>미니 셰프: 요리놀이</strong><span>탭·드래그로 즐기는 유아 요리놀이</span></span></a><a class="mega-link" href="/life/stay.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19v-8a2 2 0 012-2h14a2 2 0 012 2v8"/><path d="M3 16h18"/><path d="M7 9V6h5v3"/></svg></span><span><strong>국내 숙박 최저가 탐색기</strong><span>가족여행 숙소 후보·최저가 비교</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">코인</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">암호화폐</div>
+              <a class="mega-link" href="/crypto/market.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span><strong>시총 및 현황분석</strong><span>주요 코인 차트, TVL, 급등락 top5</span></span></a>
+              <a class="mega-link" href="/crypto/scouting.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span><strong>투자 코인 발굴</strong><span>고점 대비 하락, 깃허브 개발 활동</span></span></a>
+              <a class="mega-link" href="/crypto/hourly-movers.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><span><strong>시간대별 급등 코인</strong><span>지난 1주일 기록, 예측 아님</span></span></a>
+              <a class="mega-link" href="/crypto/news.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span><strong>코인 뉴스</strong><span>코인데스크·코인텔레그래프 최신 소식</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">부동산</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">부동산</div>
+              <a class="mega-link" href="/real-estate/index.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></span><span><strong>갈아타기 대시보드</strong><span>금리·환율·통화량 + 실거래가 링크</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">AI</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">AI</div>
+              <a class="mega-link" href="/ai/tips.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0012 3z"/></svg></span><span><strong>AI 사용 팁</strong><span>원하는 답을 받는 질문법</span></span></a>
+              <a class="mega-link" href="/ai/programs.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M12 7.5v5.5M9.5 10.7l2.5 2.5 2.5-2.5M8 20.5h8"/></svg></span><span><strong>AI 프로그램 설치</strong><span>설치 순서와 처음 쓰는 법</span></span></a>
+              <a class="mega-link" href="/ai/weekly.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></span><span><strong>AI 주간 개발동향</strong><span>한 주 소식을 쉬운 말로</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">기타</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">기타</div>
+              <a class="mega-link" href="/etc/lotto.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none"/></svg></span><span><strong>로또 번호 생성기</strong><span>랜덤 번호 6개 뽑기</span></span></a>
+              <a class="mega-link" href="/etc/youtube.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10 9.5l5 2.5-5 2.5v-5z" fill="currentColor" stroke="none"/></svg></span><span><strong>인기영상</strong><span>국내·글로벌, 오늘·금주·이번달 TOP10</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a href="/inquiry.html" class="nav-cta">제휴 문의</a>
+  </div>
+</nav>
+<header class="page-hero tool-hero">
+  <div>
+    <div class="crumb"><a href="/ai/index.html">AI</a> / 프로그램 설치와 사용법</div>
+    <h1>AI 프로그램,<br>뭐부터 깔까요?</h1>
+    <p class="lead">하고 싶은 일을 누르면 맞는 프로그램을 알려 드려요. 설치 순서와 처음 해 볼 일까지 이어서 볼 수 있어요.</p>
+  </div>
+  <div class="tool-side"><div class="tool-card pick" id="pick"><b id="pickT">무엇을 하고 싶어요?</b><div class="opts" role="group" aria-labelledby="pickT"><button type="button" aria-pressed="true" data-to="chatgpt" data-name="ChatGPT" data-why="글 대화는 무료로 넉넉하게 쓸 수 있어서 처음 시작하기 좋아요.">묻고 글 쓰기</button><button type="button" aria-pressed="false" data-to="claude" data-name="Claude" data-why="무료 요금제에도 문서, 표, 발표 자료 만들기가 들어 있어요.">문서·발표 자료 만들기</button><button type="button" aria-pressed="false" data-to="gemini" data-name="Gemini" data-why="구글 앱과 바로 이어져요.">지메일·구글 문서와 같이 쓰기</button><button type="button" aria-pressed="false" data-to="antigravity" data-name="Antigravity" data-why="구글 계정만 있으면 되고, 쓸 양이 일주일마다 다시 채워져요.">무료로 홈페이지 만들어 보기</button><button type="button" aria-pressed="false" data-to="codex" data-name="Codex" data-why="이미 내는 요금 안에 들어 있어요. 같은 앱에서 바로 열려요.">ChatGPT 유료로 만들기</button><button type="button" aria-pressed="false" data-to="claude-code" data-name="Claude Code" data-why="이미 내는 요금 안에 들어 있어요. Claude 앱의 Code 탭이에요.">Claude 유료로 만들기</button><button type="button" aria-pressed="false" data-to="grok-build" data-name="Grok Build" data-why="편집기와 AI 창이 한 화면에 있어요. 예전 이름은 Cursor예요.">코드를 직접 보며 고치기</button></div>
+    <div class="ans" aria-live="polite"><strong id="pickN">ChatGPT</strong><p id="pickW">글 대화는 무료로 넉넉하게 쓸 수 있어서 처음 시작하기 좋아요.</p></div><a class="pill-btn accent" id="pickA" href="#chatgpt">설치 방법 보기</a></div></div>
+</header>
+</div>
+
+<main class="read">
+  <nav class="toc" aria-label="이 글의 순서"><b>먼저 읽기</b><a href="#before">깔기 전에 네 가지</a><a href="#moved">이름이 바뀐 프로그램</a><b class="g">대화하는 AI</b><a href="#chatgpt">ChatGPT</a><a href="#claude">Claude</a><a href="#gemini">Gemini</a><b class="g">만들어 주는 AI</b><a href="#codex">Codex</a><a href="#claude-code">Claude Code</a><a href="#antigravity">Antigravity</a><a href="#grok-build">Grok Build (Cursor)</a><b class="g">안전</b><a href="#fake">가짜 프로그램 피하기</a></nav>
+  <article class="article-body progs">
+    <div class="osbar" role="group" aria-label="내 컴퓨터 고르기"><span>내 컴퓨터</span><button type="button" data-set="win" aria-pressed="true">윈도우</button><button type="button" data-set="mac" aria-pressed="false">맥</button></div>
+    <h2 id="before">깔기 전에 네 가지</h2>
+    <ul><li><strong>하나만 먼저 써요.</strong> 일주일쯤 써 보고 모자란 점이 생기면 그때 다른 것을 찾아요.</li><li><strong>연습용 폴더를 따로 만들어요.</strong> 만들기 도구는 내 파일을 직접 고쳐요. 사진이나 일 자료가 든 폴더는 열지 마세요.</li><li><strong>허락 창은 읽고 눌러요.</strong> 지우기, 결제, 보내기라는 말이 있으면 멈추고 무슨 뜻인지 AI에게 물어봐요.</li><li><strong>비밀번호와 주민등록번호는 넣지 않아요.</strong> 남의 정보도 마찬가지예요.</li></ul>
+    <section class="moved" id="moved"><h2>이름이 바뀐 프로그램</h2><p>옛날 글을 따라 하다가 막히는 일이 많아요. 지금은 이렇게 됐어요.</p>
+      <div class="mv"><div class="mvh"><s>Gemini CLI</s><span aria-hidden="true">→</span><strong>Antigravity CLI</strong><time>2026년 6월 18일</time></div><p>글자로 명령하는 구글의 AI 도구였어요. 개인 무료 계정과 Google AI Pro·Ultra로는 이날부터 쓸 수 없고, 구글은 Antigravity CLI로 옮기라고 안내해요. 회사용 라이선스(Gemini Code Assist Standard·Enterprise)나 유료 API 키(프로그램끼리 연결할 때 쓰는 열쇠)가 있으면 계속 쓸 수 있어요.</p><p><b>지금 할 일</b> 옛날 글에 나오는 <code>npm install -g @google/gemini-cli</code>는 개인이라면 따라 하지 마세요. 설치는 되어도 무료로 쓸 수 없어요. 쓰던 사람은 Antigravity CLI를 처음 열 때 옮길 설정을 고르거나, 아래 명령어로 확장 기능을 가져와요.<span class="cmd"><code>agy plugin import gemini</code><button type="button" data-copy>복사</button></span></p><p class="srcs"><a class="src" href="https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/" target="_blank" rel="noopener">구글 발표</a> <a class="src" href="https://github.com/google-gemini/gemini-cli" target="_blank" rel="noopener">Gemini CLI 안내</a> <a class="src" href="https://antigravity.google/docs/cli/gcli-migration/" target="_blank" rel="noopener">옮기는 방법</a></p></div>
+      <div class="mv"><div class="mvh"><s>Cursor</s><span aria-hidden="true">→</span><strong>Grok Build</strong><time>2026년 11월 30일</time></div><p>8월 14일에 SpaceX가 Cursor를 사들였고, 11월 30일에 나온 Grok Build 2.0에서 두 회사의 명령어 도구가 하나로 합쳐졌어요. 지금은 앱 내려받기 쪽에도 ‘Cursor는 이제 Grok Build’라고 적혀 있어요. 없어진 게 아니라 이름이 바뀐 거예요. 새로 가입하면 Grok 요금제를 쓰고, 예전 Cursor 요금제를 쓰던 사람은 그대로 쓸 수 있다고 회사는 안내해요.</p><p><b>지금 할 일</b> 새로 시작한다면 Grok Build를 받으면 돼요. 명령어로 쓰던 사람(Cursor CLI)은 아래 명령어로 옮기면 설정과 대화가 그대로 남는다고 회사는 안내해요.<span class="cmd"><code>cursor-agent update --channel grok</code><button type="button" data-copy>복사</button></span></p><p class="srcs"><a class="src" href="https://cursor.com/blog/joining-spacex" target="_blank" rel="noopener">인수 발표</a> <a class="src" href="https://grok.com/product/build/changelog" target="_blank" rel="noopener">변경 기록</a> <a class="src" href="https://cursor.com/download" target="_blank" rel="noopener">내려받기 쪽</a> <a class="src" href="https://docs.grok.com/build/agents-window/models-and-pricing" target="_blank" rel="noopener">요금제 안내</a></p></div>
+      <div class="mv"><div class="mvh"><s>Codex 앱</s><span aria-hidden="true">→</span><strong>ChatGPT 앱</strong><time>지금은 하나</time></div><p>따로 있던 Codex 앱이 ChatGPT 데스크톱 앱과 합쳐졌어요.</p><p><b>지금 할 일</b> 쓰던 Codex 앱을 평소처럼 업데이트하면 새 ChatGPT 앱이 돼요. 같은 컴퓨터라면 대화와 작업은 남아 있을 거라고 회사는 안내해요.</p><p class="srcs"><a class="src" href="https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app" target="_blank" rel="noopener">OpenAI 안내</a></p></div>
+    </section>
+    <section class="pg" id="chatgpt">
+      <h2>ChatGPT</h2><p class="one">묻고, 글 쓰고, 그림까지 만드는 대화형 AI예요.</p>
+      <dl class="facts"><div><dt>이런 사람에게</dt><dd>AI를 처음 써 보는 사람</dd></div><div><dt>무료로 되나요</dt><dd>돼요. 일상적인 글 대화는 횟수 제한이 없고(악용 방지 제한은 있음), 그림 만들기와 파일 올리기는 따로 한도가 있어요. 나라에 따라 광고가 나올 수 있어요.</dd></div><div><dt>필요한 컴퓨터</dt><dd><span data-os="win">회사 안내에서 새 앱의 윈도우 버전 조건은 찾지 못했어요. 안 깔리면 웹으로 쓰세요.</span><span data-os="mac">macOS 14 이상. 인텔 맥은 2027년 1월 15일에 공식 지원이 끝나요.</span></dd></div></dl>
+      <h3>설치하기</h3><ol class="how"><li><div><a href="https://chatgpt.com/" target="_blank" rel="noopener">chatgpt.com</a>을 열고 가입하거나 로그인해요. 설치하지 않아도 바로 쓸 수 있어요.</div></li><li><div>앱이 필요하면 <a href="https://chatgpt.com/download/" target="_blank" rel="noopener">공식 내려받기 쪽</a>에서 <span data-os="win">윈도우용</span><span data-os="mac">맥용</span> 앱을 받아 열어요.</div></li><li><div>앱에서 같은 계정으로 로그인해요. 앱의 메뉴에서 ChatGPT와 Codex를 골라 쓸 수 있어요.</div></li></ol>
+      <h3>처음 해 볼 일 3가지</h3><ul class="tries"><li><span>이 글을 중학생도 알 수 있게 5줄로 줄여 줘: (글 붙여 넣기)</span><button type="button" data-copy>복사</button></li><li><span>냉장고에 달걀, 두부, 대파가 있어. 20분 안에 만들 반찬 3개를 재료와 순서로 알려 줘</span><button type="button" data-copy>복사</button></li><li><span>내가 쓴 문자야. 더 공손하게 고친 것 2개를 보여 줘: (문자 붙여 넣기)</span><button type="button" data-copy>복사</button></li></ul>
+      <h3>잘 쓰는 법</h3><ul><li>어려운 문제는 더 오래 생각하게 해요. 무료라면 컴퓨터 웹에서는 Think, 휴대폰에서는 + 단추 안의 Think harder예요.</li><li>주제가 바뀌면 새 채팅을 열어요. 한 채팅이 너무 길어지면 꽉 찼다는 안내가 나와요.</li></ul>
+      <p class="care"><b>조심할 점</b> 예전 앱은 ‘ChatGPT Classic’으로 이름이 바뀌었고, 회사는 2027년 1월 30일에 끝낼 계획이라고 해요. 둘 다 깔려 있으면 새 앱을 쓰세요.</p>
+      <p class="srcs">OpenAI 공식 안내: <a class="src" href="https://learn.chatgpt.com/docs/quickstart" target="_blank" rel="noopener">시작 안내</a> <a class="src" href="https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq" target="_blank" rel="noopener">무료 범위</a> <a class="src" href="https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app" target="_blank" rel="noopener">새 앱 안내</a></p>
+    </section>
+    <section class="pg" id="claude">
+      <h2>Claude</h2><p class="one">글과 자료를 다루고, 문서와 발표 자료도 만들어 주는 대화형 AI예요.</p>
+      <dl class="facts"><div><dt>이런 사람에게</dt><dd>문서, 표, 발표 자료를 자주 만드는 사람</dd></div><div><dt>무료로 되나요</dt><dd>돼요. 5시간마다, 그리고 일주일마다 쓸 수 있는 양이 정해져 있어요. 더 쓰려면 Pro(월 20달러)예요.</dd></div><div><dt>필요한 컴퓨터</dt><dd><span data-os="win">윈도우 10 이상</span><span data-os="mac">macOS 13 이상</span></dd></div></dl>
+      <h3>설치하기</h3><ol class="how"><li><div><a href="https://claude.ai/" target="_blank" rel="noopener">claude.ai</a>를 열고 가입하거나 로그인해요. 설치하지 않아도 쓸 수 있어요.</div></li><li><div>앱이 필요하면 <a href="https://claude.com/download" target="_blank" rel="noopener">공식 내려받기 쪽</a>에서 <span data-os="win">Windows</span><span data-os="mac">macOS</span>를 골라 받아요.</div></li><li><div>받은 파일을 열어 설치하고, <span data-os="win">시작 메뉴</span><span data-os="mac">응용 프로그램 폴더</span>에서 Claude를 열어 로그인해요.</div></li></ol>
+      <h3>처음 해 볼 일 3가지</h3><ul class="tries"><li><span>이 내용으로 발표 자료 5장을 만들어 줘. 한 장에 문장 세 개까지만: (내용 붙여 넣기)</span><button type="button" data-copy>복사</button></li><li><span>이 계약서에서 내가 꼭 물어봐야 할 것 5개를 골라 줘. 이름과 주민번호는 지웠어: (글 붙여 넣기)</span><button type="button" data-copy>복사</button></li><li><span>이번 달 쓴 돈이야. 종류별로 묶어서 표로 만들어 줘: (목록 붙여 넣기)</span><button type="button" data-copy>복사</button></li></ul>
+      <h3>잘 쓰는 법</h3><ul><li>긴 자료는 붙여 넣기만 하지 말고, 무엇을 찾고 싶은지 먼저 적어요.</li><li>결과가 마음에 안 들면 “세 번째 장만 더 짧게”처럼 고칠 곳을 콕 집어요.</li></ul>
+      <p class="care"><b>조심할 점</b> 앱 안의 Code 탭(코드를 만드는 Claude Code)은 유료 요금제에서만 열려요.</p>
+      <p class="srcs">Anthropic 공식 안내: <a class="src" href="https://support.claude.com/en/articles/10065433-install-claude-desktop" target="_blank" rel="noopener">설치 안내</a> <a class="src" href="https://claude.com/pricing" target="_blank" rel="noopener">요금</a></p>
+    </section>
+    <section class="pg" id="gemini">
+      <h2>Gemini</h2><p class="one">지메일, 구글 문서와 이어서 쓰기 좋은 대화형 AI예요.</p>
+      <dl class="facts"><div><dt>이런 사람에게</dt><dd>구글 계정으로 메일과 문서를 쓰는 사람</dd></div><div><dt>무료로 되나요</dt><dd>돼요. 구글 계정이 있으면 되고, 일부 기능은 로그인하지 않아도 쓸 수 있어요. 유료 요금제는 쓸 수 있는 양이 더 많아요.</dd></div><div><dt>필요한 컴퓨터</dt><dd><span data-os="win">윈도우 10 이상</span><span data-os="mac">macOS 15 이상, 애플 칩(M1 이후) 맥</span></dd></div></dl>
+      <h3>설치하기</h3><ol class="how"><li><div><a href="https://gemini.google.com/" target="_blank" rel="noopener">gemini.google.com</a>을 열고 구글 계정으로 로그인해요.</div></li><li><div>앱이 필요하면 <a href="https://gemini.google/desktop/" target="_blank" rel="noopener">공식 데스크톱 앱 쪽</a>에서 <span data-os="win">Windows용</span><span data-os="mac">macOS용</span> 다운로드를 눌러요.</div></li><li><div>설치한 뒤에는 <span data-os="win">Alt + 스페이스바</span><span data-os="mac">Option + 스페이스바</span>를 누르면 어디서든 바로 열려요.</div></li></ol>
+      <h3>처음 해 볼 일 3가지</h3><ul class="tries"><li><span>지난주에 받은 메일 중에 내가 답장해야 할 것만 골라 줘</span><button type="button" data-copy>복사</button></li><li><span>이 표로 막대그래프를 그려 줘: 월세 120, 식비 60, 교통비 15</span><button type="button" data-copy>복사</button></li><li><span>다음 달 가족 여행 준비물을 구글 문서로 만들어 줘</span><button type="button" data-copy>복사</button></li></ul>
+      <h3>잘 쓰는 법</h3><ul><li>메일이나 문서를 읽게 하려면 먼저 설정에서 그 앱을 연결해야 해요.</li><li>만든 문서와 표는 구글 드라이브로 보내서 이어서 고칠 수 있어요.</li></ul>
+      <p class="care"><b>조심할 점</b> 구글은 서비스 개선을 위해 대화 일부를 사람이 읽을 수 있다고 안내해요. 남에게 보이면 안 되는 내용은 넣지 마세요.</p>
+      <p class="srcs">Google 공식 안내: <a class="src" href="https://gemini.google/desktop/" target="_blank" rel="noopener">데스크톱 앱</a> <a class="src" href="https://support.google.com/gemini/answer/13275745" target="_blank" rel="noopener">사용 안내</a> <a class="src" href="https://support.google.com/gemini/answer/13594961?hl=ko" target="_blank" rel="noopener">개인정보 안내</a></p>
+    </section>
+    <section class="pg" id="codex">
+      <h2>Codex</h2><p class="one">말로 시키면 내 컴퓨터의 폴더에서 코드를 쓰고 고쳐 주는 도구예요.</p>
+      <dl class="facts"><div><dt>이런 사람에게</dt><dd>ChatGPT를 이미 쓰면서 홈페이지나 앱을 만들어 보고 싶은 사람</dd></div><div><dt>무료로 되나요</dt><dd>간단한 작업은 무료 요금제로도 해 볼 수 있어요. 다만 앱에서 차례로 열리는 중이라 아직 안 보일 수 있어요. 무료라면 명령어 말고 앱으로 먼저 써 보세요. 꾸준히 쓰려면 Plus(월 20달러)예요.</dd></div><div><dt>필요한 컴퓨터</dt><dd><span data-os="win">윈도우 11을 권해요. 윈도우 10은 1809 버전 이상이면 되지만 일부가 잘 안 될 수 있어요.</span><span data-os="mac">macOS 14 이상 (ChatGPT 앱과 같아요)</span></dd></div></dl>
+      <h3>설치하기</h3><ol class="how"><li><div><a href="https://chatgpt.com/download/" target="_blank" rel="noopener">ChatGPT 앱</a>을 설치하고 로그인해요. Codex는 이 앱 안에 들어 있어요.</div></li><li><div>앱의 메뉴에서 ChatGPT 대신 Codex를 골라요.</div></li><li><div>연습용 빈 폴더를 하나 만들어 열고, 만들고 싶은 것을 말로 적어요.</div></li></ol>
+      <details class="cli"><summary>글자로 명령하는 방식으로 쓰고 싶다면</summary><p><span data-os="win">시작 단추를 오른쪽으로 눌러 ‘터미널’(또는 Windows PowerShell)을 열고, 줄 앞에 PS가 보이는지 확인해요.</span><span data-os="mac">Cmd + 스페이스바를 누르고 Terminal을 찾아 열어요.</span> 아래 줄을 붙여 넣고 Enter를 눌러요.</p><div data-os="win"><span class="cmd"><code>powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"</code><button type="button" data-copy>복사</button></span></div><div data-os="mac"><span class="cmd"><code>curl -fsSL https://chatgpt.com/codex/install.sh | sh</code><button type="button" data-copy>복사</button></span></div><p>끝나면 그 창을 닫아요. 그다음 연습용 폴더에서 명령어 창을 새로 열어요. <span data-os="win">탐색기로 연습용 폴더를 열고, 맨 위 주소 칸에 <code>powershell</code>을 입력한 뒤 Enter를 누르면 돼요.</span><span data-os="mac">Terminal을 새로 열어 <code>cd</code>와 빈칸 하나를 입력하고, 연습용 폴더를 창으로 끌어다 놓은 뒤 Enter를 누르면 돼요.</span> 이제 그 창에 이 글자를 입력하고 Enter를 누르면 시작돼요: <code><b>codex</b></code><br>처음 열리면 ‘Sign in with ChatGPT’(ChatGPT로 로그인)를 골라요.</p></details>
+      <h3>처음 해 볼 일 3가지</h3><ul class="tries"><li><span>이 폴더에 자기소개 홈페이지 한 장을 만들어 줘. 만들기 전에 계획부터 보여 줘</span><button type="button" data-copy>복사</button></li><li><span>방금 만든 파일이 각각 무슨 일을 하는지 초보자에게 설명해 줘</span><button type="button" data-copy>복사</button></li><li><span>휴대폰 화면에서 글자가 잘리는 곳이 있는지 확인하고 고쳐 줘</span><button type="button" data-copy>복사</button></li></ul>
+      <h3>잘 쓰는 법</h3><ul><li>OpenAI는 네 가지를 함께 적으라고 권해요. 목표, 참고할 파일, 지킬 것, 언제 끝난 것으로 볼지.</li><li>어려운 일은 /plan 을 입력해 계획부터 받아요.</li><li>매번 하는 부탁은 AGENTS.md 파일에 적어 두면 Codex가 알아서 읽어요.</li></ul>
+      <p class="care"><b>조심할 점</b> 처음에는 기본 허락 설정 그대로 쓰세요. ‘full access’(전부 허락)는 연습 폴더 밖의 파일까지 건드릴 수 있어요.</p>
+      <p class="srcs">OpenAI 공식 안내: <a class="src" href="https://learn.chatgpt.com/docs/quickstart" target="_blank" rel="noopener">시작 안내</a> <a class="src" href="https://github.com/openai/codex" target="_blank" rel="noopener">명령어 설치</a> <a class="src" href="https://learn.chatgpt.com/docs/pricing" target="_blank" rel="noopener">요금</a></p>
+    </section>
+    <section class="pg" id="claude-code">
+      <h2>Claude Code</h2><p class="one">폴더를 통째로 읽고, 코드를 쓰고, 실행해서 확인까지 하는 도구예요.</p>
+      <dl class="facts"><div><dt>이런 사람에게</dt><dd>Claude 유료 요금제를 쓰면서 무언가 만들어 보고 싶은 사람</dd></div><div><dt>무료로 되나요</dt><dd>안 돼요. Pro(월 20달러) 이상이어야 해요. 명령어로 쓸 때는 쓴 만큼 내는 개발자용 계정(Claude Console)으로도 돼요.</dd></div><div><dt>필요한 컴퓨터</dt><dd><span data-os="win">윈도우 10(1809) 이상, 메모리 4GB 이상</span><span data-os="mac">macOS 13 이상, 메모리 4GB 이상</span></dd></div></dl>
+      <h3>설치하기</h3><ol class="how"><li><div><a href="https://claude.com/download" target="_blank" rel="noopener">Claude 앱</a>을 설치하고 유료 계정으로 로그인해요.</div></li><li><div>앱 옆 막대 위쪽의 Code 탭을 눌러요. 따로 더 설치할 것은 없어요.</div></li><li><div>입력 칸 아래에서 Local(내 컴퓨터)을 고르고, Open folder로 연습용 폴더를 골라요.</div></li></ol>
+      <details class="cli"><summary>글자로 명령하는 방식으로 쓰고 싶다면</summary><p><span data-os="win">시작 단추를 오른쪽으로 눌러 ‘터미널’(또는 Windows PowerShell)을 열고, 줄 앞에 PS가 보이는지 확인해요.</span><span data-os="mac">Cmd + 스페이스바를 누르고 Terminal을 찾아 열어요.</span> 아래 줄을 붙여 넣고 Enter를 눌러요.</p><div data-os="win"><span class="cmd"><code>irm https://claude.ai/install.ps1 | iex</code><button type="button" data-copy>복사</button></span></div><div data-os="mac"><span class="cmd"><code>curl -fsSL https://claude.ai/install.sh | bash</code><button type="button" data-copy>복사</button></span></div><p>끝나면 그 창을 닫아요. 그다음 연습용 폴더에서 명령어 창을 새로 열어요. <span data-os="win">탐색기로 연습용 폴더를 열고, 맨 위 주소 칸에 <code>powershell</code>을 입력한 뒤 Enter를 누르면 돼요.</span><span data-os="mac">Terminal을 새로 열어 <code>cd</code>와 빈칸 하나를 입력하고, 연습용 폴더를 창으로 끌어다 놓은 뒤 Enter를 누르면 돼요.</span> 이제 그 창에 이 글자를 입력하고 Enter를 누르면 시작돼요: <code><b>claude</b></code><br>처음 열리면 안내에 따라 브라우저에서 로그인해요. 윈도우라면 Git for Windows(파일이 바뀐 기록을 남기는 무료 프로그램)도 깔아 두라고 회사는 권해요. 없어도 시작은 돼요.</p></details>
+      <h3>처음 해 볼 일 3가지</h3><ul class="tries"><li><span>이 폴더에 가족 생일 달력 웹페이지를 만들어 줘. 먼저 나에게 필요한 것을 물어봐</span><button type="button" data-copy>복사</button></li><li><span>다 만들었으면 직접 열어서 오류가 없는지 확인해 줘</span><button type="button" data-copy>복사</button></li><li><span>내가 이 폴더에서 지킬 규칙을 CLAUDE.md 파일로 짧게 적어 줘</span><button type="button" data-copy>복사</button></li></ul>
+      <h3>잘 쓰는 법</h3><ul><li>끝났다는 말만 믿지 말고, 무엇으로 확인했는지 보여 달라고 해요.</li><li>큰일은 계획 모드(고치기 전에 할 일부터 적어 보여 주는 방식)로 시작해요. 명령어로 쓸 때는 문장 앞에 /plan 을 붙여요. 옆 칸에 계획이 열리는 화면에서는 계획 중에도 파일을 고칠 수 있으니, 허락 창은 그대로 읽어요.</li><li>같은 잔소리를 두 번 했다면 CLAUDE.md에 적어요. 매번 읽는 파일이라 짧을수록 좋아요.</li></ul>
+      <p class="care"><b>조심할 점</b> 고치기 전에 하나하나 보고 싶으면 허락 방식을 Manual(직접 확인)로 바꿔요. 파일을 지우는 명령은 꼭 읽고 허락하세요.</p>
+      <p class="srcs">Anthropic 공식 안내: <a class="src" href="https://code.claude.com/docs/en/desktop-quickstart" target="_blank" rel="noopener">앱으로 시작</a> <a class="src" href="https://code.claude.com/docs/en/quickstart" target="_blank" rel="noopener">명령어로 시작</a> <a class="src" href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">잘 쓰는 법</a></p>
+    </section>
+    <section class="pg" id="antigravity">
+      <h2>Antigravity</h2><p class="one">AI에게 일을 맡기고 결과를 확인하는 구글의 만들기 도구예요.</p>
+      <dl class="facts"><div><dt>이런 사람에게</dt><dd>돈을 내기 전에 만들기 도구를 먼저 써 보고 싶은 사람</dd></div><div><dt>무료로 되나요</dt><dd>돼요. 개인 구글 계정이면 쓸 수 있고, 쓸 수 있는 양은 일주일마다 다시 채워져요.</dd></div><div><dt>필요한 컴퓨터</dt><dd><span data-os="win">윈도우 10(64비트) 이상</span><span data-os="mac">macOS 13 이상</span></dd></div></dl>
+      <h3>설치하기</h3><ol class="how"><li><div><a href="https://antigravity.google/download" target="_blank" rel="noopener">공식 내려받기 쪽</a>에서 <span data-os="win">Windows</span><span data-os="mac">macOS</span>용을 받아요.</div></li><li><div><span data-os="win">받은 파일을 열고 안내대로 설치해요.</span><span data-os="mac">받은 파일을 열고 Antigravity를 응용 프로그램 폴더로 끌어다 놓아요.</span></div></li><li><div>구글 계정으로 로그인하고, 하는 일을 고른 뒤 연습용 폴더를 열어요.</div></li></ol>
+      <details class="cli"><summary>글자로 명령하는 방식으로 쓰고 싶다면</summary><p><span data-os="win">시작 단추를 오른쪽으로 눌러 ‘터미널’(또는 Windows PowerShell)을 열고, 줄 앞에 PS가 보이는지 확인해요.</span><span data-os="mac">Cmd + 스페이스바를 누르고 Terminal을 찾아 열어요.</span> 아래 줄을 붙여 넣고 Enter를 눌러요.</p><div data-os="win"><span class="cmd"><code>irm https://antigravity.google/cli/install.ps1 | iex</code><button type="button" data-copy>복사</button></span></div><div data-os="mac"><span class="cmd"><code>curl -fsSL https://antigravity.google/cli/install.sh | bash</code><button type="button" data-copy>복사</button></span></div><p>끝나면 그 창을 닫아요. 그다음 연습용 폴더에서 명령어 창을 새로 열어요. <span data-os="win">탐색기로 연습용 폴더를 열고, 맨 위 주소 칸에 <code>powershell</code>을 입력한 뒤 Enter를 누르면 돼요.</span><span data-os="mac">Terminal을 새로 열어 <code>cd</code>와 빈칸 하나를 입력하고, 연습용 폴더를 창으로 끌어다 놓은 뒤 Enter를 누르면 돼요.</span> 이제 그 창에 이 글자를 입력하고 Enter를 누르면 시작돼요: <code><b>agy</b></code><br>명령어 이름이 antigravity가 아니라 agy예요.</p></details>
+      <h3>처음 해 볼 일 3가지</h3><ul class="tries"><li><span>이 폴더에 할 일 목록 웹페이지를 만들어 줘. 만들기 전에 계획을 보여 줘</span><button type="button" data-copy>복사</button></li><li><span>버튼을 눌렀을 때 제대로 되는지 브라우저로 확인해 줘</span><button type="button" data-copy>복사</button></li><li><span>이 폴더의 파일을 초보자에게 설명하는 안내 파일(README)을 써 줘</span><button type="button" data-copy>복사</button></li></ul>
+      <h3>잘 쓰는 법</h3><ul><li>무료는 간단한 일일수록 여러 번 시킬 수 있어요. 한 번에 하나씩 작게 부탁해요.</li><li>고치기 전에 계획을 보고 싶으면 명령어 창에서 agy를 연 다음 /plan 을 입력해요.</li></ul>
+      <p class="care"><b>조심할 점</b> 앱은 기본값인 Request Review(확인 요청) 그대로 두세요. 명령어(agy)는 달라요. 개인 계정이면 보통 폴더 안의 파일을 묻지 않고 고치는 자동 방식(auto)으로 시작하고, 위험한 명령은 물어봐요. Shift + Tab으로 바꿀 수 있어요. Turbo와 인터넷에서 도는 원격 작업은 묻지 않고 계속 진행해요.</p>
+      <p class="srcs">Google 공식 안내: <a class="src" href="https://antigravity.google/docs/getting-started/" target="_blank" rel="noopener">시작 안내</a> <a class="src" href="https://antigravity.google/pricing" target="_blank" rel="noopener">요금</a> <a class="src" href="https://antigravity.google/docs/permissions/" target="_blank" rel="noopener">허락 설정</a></p>
+    </section>
+    <section class="pg" id="grok-build">
+      <h2>Grok Build <em>예전 Cursor</em></h2><p class="one">코드 편집기 안에서 AI와 함께 코드를 고치는 도구예요. Cursor가 이 이름으로 바뀌었어요.</p>
+      <dl class="facts"><div><dt>이런 사람에게</dt><dd>코드를 직접 보면서 고치고 싶은 사람</dd></div><div><dt>무료로 되나요</dt><dd>조금은 돼요. 무료는 쓸 수 있는 양이 적고, Plus가 월 8달러예요. 앱 안에서 Claude나 GPT 모델을 쓰려면 Premium(월 30달러) 이상이고, 쓴 만큼 따로 내요.</dd></div><div><dt>필요한 컴퓨터</dt><dd><span data-os="win">윈도우 10 이상</span><span data-os="mac">macOS 12 이상</span></dd></div></dl>
+      <h3>설치하기</h3><ol class="how"><li><div><a href="https://cursor.com/download" target="_blank" rel="noopener">공식 내려받기 쪽</a>에서 받아요. 주소는 아직 cursor.com이에요.</div></li><li><div><span data-os="win">받은 파일을 열고 안내대로 설치해요.</span><span data-os="mac">받은 파일을 열고 응용 프로그램 폴더로 끌어다 놓아요.</span></div></li><li><div>로그인한 뒤 File → Open Folder로 연습용 폴더를 열어요.</div></li><li><div><span data-os="win">Ctrl + I</span><span data-os="mac">Cmd + I</span>를 누르면 AI에게 말하는 창이 열려요.</div></li></ol>
+      <details class="cli"><summary>글자로 명령하는 방식으로 쓰고 싶다면</summary><p><span data-os="win">시작 단추를 오른쪽으로 눌러 ‘터미널’(또는 Windows PowerShell)을 열고, 줄 앞에 PS가 보이는지 확인해요.</span><span data-os="mac">Cmd + 스페이스바를 누르고 Terminal을 찾아 열어요.</span> 아래 줄을 붙여 넣고 Enter를 눌러요.</p><div data-os="win"><span class="cmd"><code>irm https://x.ai/cli/unified/install.ps1 | iex</code><button type="button" data-copy>복사</button></span></div><div data-os="mac"><span class="cmd"><code>curl -fsSL https://x.ai/cli/unified/install.sh | bash</code><button type="button" data-copy>복사</button></span></div><p>끝나면 그 창을 닫아요. 그다음 연습용 폴더에서 명령어 창을 새로 열어요. <span data-os="win">탐색기로 연습용 폴더를 열고, 맨 위 주소 칸에 <code>powershell</code>을 입력한 뒤 Enter를 누르면 돼요.</span><span data-os="mac">Terminal을 새로 열어 <code>cd</code>와 빈칸 하나를 입력하고, 연습용 폴더를 창으로 끌어다 놓은 뒤 Enter를 누르면 돼요.</span> 이제 그 창에 이 글자를 입력하고 Enter를 누르면 시작돼요: <code><b>grok</b></code><br>처음 열리면 브라우저에서 로그인해요.</p></details>
+      <h3>처음 해 볼 일 3가지</h3><ul class="tries"><li><span>이 폴더의 코드를 설명해 줘. 어느 파일부터 읽으면 좋을지도 알려 줘</span><button type="button" data-copy>복사</button></li><li><span>작고 안전하게 고칠 만한 것 3개를 알려 주고, 내가 고를 때까지 기다려 줘</span><button type="button" data-copy>복사</button></li><li><span>방금 고친 뒤에 오류가 없는지 확인해 줘</span><button type="button" data-copy>복사</button></li></ul>
+      <h3>잘 쓰는 법</h3><ul><li>여러 파일을 고치는 큰일은 Shift + Tab으로 계획 모드(Plan Mode, 고치기 전에 계획부터 보여 주는 방식)를 켜고 시작해요.</li><li>고친 줄이 색으로 표시돼요. 받아들이기 전에 훑어보세요.</li></ul>
+      <p class="care"><b>조심할 점</b> 2026년 10월에 이 프로그램의 확장 프로그램(기능을 더하는 작은 프로그램) 장터에 가짜 Claude Code가 올라온 일이 있었어요. <a href="#fake">무슨 일이었는지 보기</a></p>
+      <p class="srcs">SpaceX 공식 안내: <a class="src" href="https://docs.grok.com/build/agents-window/help/getting-started/install" target="_blank" rel="noopener">설치 안내</a> <a class="src" href="https://docs.grok.com/build/agents-window/get-started/quickstart" target="_blank" rel="noopener">시작 안내</a> <a class="src" href="https://grok.com/pricing" target="_blank" rel="noopener">요금</a></p>
+    </section>
+    <section class="pg" id="fake"><h2>가짜 프로그램 피하기</h2>
+      <p>검색 광고나 블로그의 내려받기 단추 대신, 이 쪽에 적힌 공식 주소로 들어가세요. 설치 명령어는 인터넷에서 받은 것을 바로 실행하는 명령이라, 주소가 한 글자만 달라도 위험해요.</p>
+      <div class="callout"><strong>실제로 있었던 일</strong> 한국 시간 2026년 10월 29일 저녁부터 다음 날 새벽까지 약 11시간 동안, Cursor(지금의 Grok Build)의 확장 프로그램 장터(기능을 더하는 작은 프로그램을 받는 곳)에 가짜 Claude Code가 올라와 있었어요. Anthropic이 만든 것이 아니었고, 지금은 내려갔어요. 그때 Cursor에서 Claude Code 확장 2.1.312나 2.1.313을 깔았거나 업데이트했다면, 지우는 것만으로는 부족할 수 있어요. <a href="https://cursor.com/blog/claude-code-extension-security-notice" target="_blank" rel="noopener">공식 점검 방법</a>을 따라 확인하세요. 영어 글이고 명령어를 써야 해서 어렵다면, 그 컴퓨터의 인터넷을 끊고 잘 아는 사람에게 부탁하세요. 문제가 발견되면 안전한 다른 기기에서 비밀번호도 바꾸세요.</div>
+    </section>
+    <p class="foot-note">2026년 12월 29일에 각 회사의 공식 안내를 보고 정리했어요. 일곱 가지를 모두 직접 써 본 후기는 아니에요. 요금은 미국 달러 기준이고 세금이 붙을 수 있어요. 프로그램은 자주 바뀌니 화면이 다르면 공식 안내를 따라 주세요.</p>
+    <a class="next" href="/ai/tips.html"><span><small>이어서 보기</small><strong>원하는 답을 받는 질문법</strong></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="back" href="/ai/index.html">AI 전체 보기</a>
+  </article>
+</main>
+<script>
+(function(){var q=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},$=function(i){return document.getElementById(i)},box=document.querySelector('.progs');
+function os(v){box.setAttribute('data-show',v);q('[data-set]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.set===v)})}
+os(/Mac/.test(navigator.platform)&&!navigator.maxTouchPoints?'mac':'win');
+q('[data-set]').forEach(function(b){b.onclick=function(){os(b.dataset.set)}});
+q('#pick .opts button').forEach(function(b){b.onclick=function(){q('#pick .opts button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});$('pickN').textContent=b.dataset.name;$('pickW').textContent=b.dataset.why;$('pickA').href='#'+b.dataset.to}});
+q('[data-copy]').forEach(function(b){var t;b.onclick=function(){var e=b.previousElementSibling,say=function(m){b.textContent=m;clearTimeout(t);t=setTimeout(function(){b.textContent='복사'},2000)},no=function(){var r=document.createRange();r.selectNodeContents(e);var s=getSelection();s.removeAllRanges();s.addRange(r);say('직접 복사')};
+if(navigator.clipboard)navigator.clipboard.writeText(e.textContent).then(function(){say('복사했어요')},no);else no()}})})();
+</script>
+
+<footer class="sitefoot">
+  <div>
+    <div><a class="logo" href="/index.html">sloworld</a><p>느리지만, 꾸준히 쌓아갑니다.</p></div>
+    <div><b>경제</b><a href="/economy/index.html">경제 상식 16편</a></div>
+    <div><b>생활</b><a href="/life/menu.html">오늘 저녁 메뉴</a><a href="/life/play.html">연령별 놀이</a><a href="/life/where-to-play.html">어디서 놀까</a><a href="/life/cooking-game.html">요리놀이</a><a href="/life/stay.html">숙박 탐색기</a></div>
+    <div><b>코인·부동산</b><a href="/crypto/market.html">코인 시총·현황</a><a href="/crypto/news.html">코인 뉴스</a><a href="/crypto/index.html">코인 전체</a><a href="/real-estate/index.html">부동산 지표</a><a href="/real-estate/upgrade.html">아파트 찾기</a></div>
+    <div><b>AI·기타</b><a href="/ai/tips.html">AI 사용 팁</a><a href="/ai/programs.html">AI 프로그램 설치</a><a href="/ai/weekly.html">AI 주간 개발동향</a><a href="/etc/lotto.html">로또 번호</a><a href="/etc/youtube.html">인기영상</a></div>
+    <div><b>안내</b><a href="/sitemap.html">사이트맵</a><a href="/inquiry.html">문의하기</a><a href="/privacy.html">개인정보처리방침</a></div>
+  </div>
+</footer>
+
+<script src="/assets/nav.js?v=1798523137" defer></script>
+</body>
+</html>

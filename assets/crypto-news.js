@@ -340,9 +340,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    var isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
-      (document.documentElement.getAttribute('data-theme') !== 'light' &&
-        window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     var goodColor = isDark ? '#4ADE94' : '#1F7A4C';
     var warnColor = isDark ? '#F0938A' : '#B23A2E';
     var gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
@@ -353,7 +351,8 @@
       ctx.fillStyle = textColor;
       ctx.font = '13px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('아직 데이터가 부족해요 (매시 정각 자동 기록, 막 시작했어요)', w / 2, h / 2);
+      ctx.fillText('아직 데이터가 부족해요', w / 2, h / 2 - 10);
+      ctx.fillText('(매시 정각 자동 기록, 막 시작했어요)', w / 2, h / 2 + 10);
       return;
     }
 

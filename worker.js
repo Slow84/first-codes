@@ -798,6 +798,29 @@ async function maybeAutoRefreshKaptRegionList(env) {
   await refreshKaptRegionList(env);
 }
 
+// data.go.kr 단지 정보 한 건 조회. "정말 데이터 없음"은 { item: null }, 일시적 실패
+// (정부 서버 내부 오류, 초당 요청 제한 등)는 { failed: true }로 구분해서 돌려줌 — 예전엔 둘 다 null이라
+// 호출한 쪽이 다시 물어봐야 하는지 알 수 없었음(2026-12-29). 실패 이유는 로그로 남겨
+// `wrangler tail`로 볼 수 있음. 주소에 서비스키가 들어있으니 주소는 로그에 남기지 않음.
+const KAPT_FAILED = Symbol('kapt-failed');
+async function fetchKaptItem(url, molitKey, kaptCode, label) {
+  let status = 0;
+  let text = '';
+  try {
+    const params = new URLSearchParams({ serviceKey: molitKey, kaptCode: kaptCode });
+    const r = await fetch(url + '?' + params.toString());
+    status = r.status;
+    text = await r.text();
+    const data = JSON.parse(text);
+    const resultCode = data.response && data.response.header && data.response.header.resultCode;
+    const item = data.response && data.response.body && data.response.body.item;
+    if (item || resultCode === '00') return { item: item || null };
+  } catch (e) { /* JSON이 아닌 오류 응답이나 연결 실패 — 아래에서 실패로 처리 */ }
+  const reason = text.split(molitKey).join('(key)').split(encodeURIComponent(molitKey)).join('(key)').replace(/\s+/g, ' ').slice(0, 160);
+  console.warn('kapt-fail ' + label + ' ' + kaptCode + ' status=' + status + ' ' + reason);
+  return { failed: true };
+}
+
 // 단지코드로 세대수 + 도로명주소 조회 — kaptCode별로 오래 캐시(둘 다 거의
 // 안 바뀜). 주소는 카카오 지오코딩(주소->좌표 변환)에 재사용하려고 같이 받아둠
 // (같은 호출에 이미 들어있는 값이라 이것 때문에 별도 호출을 늘릴 필요 없음).
@@ -807,31 +830,19 @@ async function fetchKaptBasis(env, molitKey, kaptCode) {
   // v3: 일시적 오류를 60일 "데이터 없음"으로 잘못 캐시하던 버그를 고치면서,
   // 이미 그렇게 잘못 캐시된 항목이 몇 개나 있는지 알 수 없어 키를 통째로 바꿔
   // 전부 새로 받아오게 함(2026-09-01, "역삼푸르지오" 사례로 발견).
+  // 일시적 실패는 캐시하지 않고 KAPT_FAILED를 돌려줘서 호출한 쪽이 다시 시도하게 함.
   const cacheKey = 're-kapt-basis3:' + kaptCode;
   const cached = await env.DATA.get(cacheKey);
   if (cached) return cached === 'null' ? null : JSON.parse(cached);
-  try {
-    const params = new URLSearchParams({ serviceKey: molitKey, kaptCode: kaptCode });
-    const r = await fetch(KAPT_BASIS_URL + '?' + params.toString());
-    const data = await r.json();
-    // resultCode가 "00"(정상)인데 item이 없으면 "이 코드는 진짜로 데이터가
-    // 없다"고 60일 캐시해도 안전하지만, resultCode가 없거나 "00"이 아니면
-    // (일시적 서버 오류·요청 제한 등) 진짜 데이터 없음이 아닐 수 있어서
-    // 캐시하지 않고 다음 요청 때 다시 시도하게 함 — 안 그러면 "역삼푸르지오"
-    // 사례처럼 한 번의 일시적 실패가 60일 동안 "정보 없음"으로 굳어버림
-    // (2026-09-01, 실제로 겪은 버그).
-    const resultCode = data.response && data.response.header && data.response.header.resultCode;
-    const item = data.response && data.response.body && data.response.body.item;
-    if (!item && resultCode !== '00') return null; // 캐시 안 함, 다음에 재시도
-    const result = item ? {
-      households: item.kaptdaCnt ? parseInt(item.kaptdaCnt, 10) : null,
-      addr: item.doroJuso || item.kaptAddr || null
-    } : null;
-    await env.DATA.put(cacheKey, result ? JSON.stringify(result) : 'null', { expirationTtl: 60 * 60 * 24 * 60 });
-    return result;
-  } catch (e) {
-    return null;
-  }
+  const res = await fetchKaptItem(KAPT_BASIS_URL, molitKey, kaptCode, 'basis');
+  if (res.failed) return KAPT_FAILED;
+  const item = res.item;
+  const result = item ? {
+    households: item.kaptdaCnt ? parseInt(item.kaptdaCnt, 10) : null,
+    addr: item.doroJuso || item.kaptAddr || null
+  } : null;
+  await env.DATA.put(cacheKey, result ? JSON.stringify(result) : 'null', { expirationTtl: 60 * 60 * 24 * 60 });
+  return result;
 }
 
 // 단지코드로 지하철역·도보시간·인근 학교·편의시설 조회 — 이것도 거의 안
@@ -846,38 +857,29 @@ async function fetchKaptDetail(env, molitKey, kaptCode) {
   const cacheKey = 're-kapt-detail4:' + kaptCode;
   const cached = await env.DATA.get(cacheKey);
   if (cached) return cached === 'null' ? null : JSON.parse(cached);
-  try {
-    const params = new URLSearchParams({ serviceKey: molitKey, kaptCode: kaptCode });
-    const r = await fetch(KAPT_DETAIL_URL + '?' + params.toString());
-    const data = await r.json();
-    // fetchKaptBasis와 같은 이유로 resultCode 확인 — "00"이 아니면 일시적
-    // 오류일 수 있어서 60일 캐시하지 않고 다음 요청 때 재시도함.
-    const resultCode = data.response && data.response.header && data.response.header.resultCode;
-    const item = data.response && data.response.body && data.response.body.item;
-    if (!item && resultCode !== '00') return null;
-    const detail = item ? {
-      subwayLine: item.subwayLine || null,
-      subwayStation: item.subwayStation || null,
-      subwayWalkTime: item.kaptdWtimesub || null,
-      busWalkTime: item.kaptdWtimebus || null,
-      // 주차대수는 지상(kaptdPcnt)/지하(kaptdPcntu) 두 필드로 나뉘어 오는데
-      // (실제 응답으로 확인: 노루마을 건영빌라 144세대 = 지상 9대 + 지하 136대),
-      // 지상만 쓰면 "340세대인데 6대"처럼 터무니없이 낮게 보여서 둘을 합침.
-      parkingCount: (function () {
-        const above = parseInt(item.kaptdPcnt, 10) || 0;
-        const under = parseInt(item.kaptdPcntu, 10) || 0;
-        const total = above + under;
-        return total > 0 ? total : null;
-      })(),
-      schools: item.educationFacility || null,
-      facilities: item.convenientFacility || null,
-      welfare: item.welfareFacility || null
-    } : null;
-    await env.DATA.put(cacheKey, detail ? JSON.stringify(detail) : 'null', { expirationTtl: 60 * 60 * 24 * 60 });
-    return detail;
-  } catch (e) {
-    return null;
-  }
+  const res = await fetchKaptItem(KAPT_DETAIL_URL, molitKey, kaptCode, 'detail');
+  if (res.failed) return KAPT_FAILED;
+  const item = res.item;
+  const detail = item ? {
+    subwayLine: item.subwayLine || null,
+    subwayStation: item.subwayStation || null,
+    subwayWalkTime: item.kaptdWtimesub || null,
+    busWalkTime: item.kaptdWtimebus || null,
+    // 주차대수는 지상(kaptdPcnt)/지하(kaptdPcntu) 두 필드로 나뉘어 오는데
+    // (실제 응답으로 확인: 노루마을 건영빌라 144세대 = 지상 9대 + 지하 136대),
+    // 지상만 쓰면 "340세대인데 6대"처럼 터무니없이 낮게 보여서 둘을 합침.
+    parkingCount: (function () {
+      const above = parseInt(item.kaptdPcnt, 10) || 0;
+      const under = parseInt(item.kaptdPcntu, 10) || 0;
+      const total = above + under;
+      return total > 0 ? total : null;
+    })(),
+    schools: item.educationFacility || null,
+    facilities: item.convenientFacility || null,
+    welfare: item.welfareFacility || null
+  } : null;
+  await env.DATA.put(cacheKey, detail ? JSON.stringify(detail) : 'null', { expirationTtl: 60 * 60 * 24 * 60 });
+  return detail;
 }
 
 // 카카오 로컬 API — 주소를 좌표로 바꾼 뒤(지오코딩), 그 좌표에서 가장 가까운
@@ -1050,7 +1052,8 @@ async function handleRealEstateSearch(url, env) {
   // v15: 일시적 오류가 60일 "데이터 없음"으로 굳어버리던 캐시 버그 수정으로 키 변경.
   // v16: 방금 전 배포에서 data.go.kr 초당 요청 제한에 걸려 실패한 검색 결과가
   // 이미 re-search15로 캐시돼 있을 수 있어(6시간) 키 변경.
-  const cacheKey = 're-search16:' + lawdCd + ':' + budget;
+  // v17: 빈칸이 섞인 채 6시간 저장된 예전 결과를 버리려고 키 변경(2026-12-29).
+  const cacheKey = 're-search17:' + lawdCd + ':' + budget;
   const cached = await env.DATA.get(cacheKey);
   if (cached) return new Response(cached, { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 
@@ -1064,7 +1067,10 @@ async function handleRealEstateSearch(url, env) {
     const months = recentYearMonths(3);
     const results = await Promise.allSettled(months.map(function (ym) {
       const params = new URLSearchParams({ serviceKey: molitKey, LAWD_CD: lawdCd, DEAL_YMD: ym, numOfRows: '1000' });
-      return fetch(MOLIT_API_URL + '?' + params.toString()).then(function (r) { return r.text(); }).then(parseAptTradeXml);
+      return fetch(MOLIT_API_URL + '?' + params.toString()).then(function (r) {
+        if (!r.ok) throw new Error('molit ' + r.status); // 실패를 "거래 없음"으로 착각하지 않게
+        return r.text();
+      }).then(parseAptTradeXml);
     }));
     let items = [];
     results.forEach(function (res) { if (res.status === 'fulfilled') items = items.concat(res.value); });
@@ -1113,7 +1119,9 @@ async function handleRealEstateSearch(url, env) {
     // items가 최대 50개니까 그냥 전부 다 처리해도 여유 있음(worst case
     // 3 + 50*2 + 50*4 = 303 << 10,000).
     const KAPT_LOOKUP_LIMIT = items.length;
+    let incomplete = false; // 못 받은 값이 섞였는지 — 섞였으면 결과를 짧게만 저장함
     const kaptListRaw = await env.DATA.get(KAPT_REGION_PREFIX + lawdCd);
+    if (!kaptListRaw) incomplete = true; // 단지 목록 자체가 아직 없음 — cron이 채우면 곧 반영되게
     if (kaptListRaw && env.MOLIT_API_KEY) {
       const kaptList = JSON.parse(kaptListRaw); // [[kaptName, kaptCode], ...]
       const kaptByName = {};
@@ -1242,15 +1250,40 @@ async function handleRealEstateSearch(url, env) {
       // 24개부턴 일부 실패, 40개 이상은 전부 실패 + 몇 분간 잠기는 걸
       // 확인함(실제로 겪음) — 그래서 항목당 2호출×8개=16개를 그대로 유지하고
       // 배치 사이 대기시간만 살짝 줄임(더 키우는 건 잠금 위험이 커서 안 함).
-      await runBatched(matchedItems, 8, 1000, async function (it) {
+      // 같은 단지가 표에 여러 번 나오므로 단지마다 한 번만 물어봄 — 정부 서버에 보내는
+      // 요청 수가 줄어 초당 제한에 덜 걸리고 검색도 빨라짐(2026-12-29).
+      const apts = {}; // kaptCode -> { code, basis, detail } (undefined = 아직 못 받음)
+      matchedItems.forEach(function (it) { apts[it._kaptCode] = { code: it._kaptCode }; });
+      const aptList = Object.values(apts);
+      async function lookupKapt(apt) {
         const [basis, detail] = await Promise.all([
-          fetchKaptBasis(env, molitKeyForKapt, it._kaptCode),
-          fetchKaptDetail(env, molitKeyForKapt, it._kaptCode)
+          apt.basis === undefined ? fetchKaptBasis(env, molitKeyForKapt, apt.code) : apt.basis,
+          apt.detail === undefined ? fetchKaptDetail(env, molitKeyForKapt, apt.code) : apt.detail
         ]);
-        it.households = basis ? basis.households : null;
-        it.kaptInfo = detail;
-        it._addr = basis ? basis.addr : null;
-      });
+        // 실패한 쪽만 undefined로 남겨서, 다음 시도 때 그쪽만 다시 물어봄
+        apt.basis = basis === KAPT_FAILED ? undefined : basis;
+        apt.detail = detail === KAPT_FAILED ? undefined : detail;
+      }
+      function kaptPending() {
+        return aptList.filter(function (apt) { return apt.basis === undefined || apt.detail === undefined; });
+      }
+      await runBatched(aptList, 8, 1000, lookupKapt);
+      // 실패한 것만 쉬었다가 더 적게(4개씩) 최대 2번 다시 물어봄. 2026-12-29 실제 로그로
+      // 확인한 실패 원인은 요청 제한이 아니라 정부 서버 내부 오류(코드 04 HTTP_ERROR)였고,
+      // 절반 넘게 실패해도 다시 물으면 대부분 풀렸음(서초 22개 단지: 실패 18 -> 13 -> 2 -> 0).
+      // 하나도 성공하지 못했을 때만 서버가 통째로 멈춘 것으로 보고 더 두드리지 않음 —
+      // 남은 빈칸은 아래에서 결과를 5분만 저장해 다음 검색 때 이어서 채움.
+      for (const waitMs of [2000, 4000]) {
+        const pending = kaptPending();
+        if (!pending.length || pending.length === aptList.length) break;
+        await new Promise(function (resolve) { setTimeout(resolve, waitMs); });
+        await runBatched(pending, 4, 1000, lookupKapt);
+      }
+      const stillPending = kaptPending().length;
+      if (stillPending) {
+        incomplete = true;
+        console.warn('kapt-incomplete ' + lawdCd + ' ' + stillPending + '/' + aptList.length);
+      }
 
       // 관공서/병원/공원 실거리 — 세대수/학교이름과 같은 kaptCode 매칭 결과를
       // 재사용함(캐시가 있으면 fetchKakaoDistance 안에서 바로 재사용돼서 이
@@ -1260,16 +1293,24 @@ async function handleRealEstateSearch(url, env) {
       // 앞부분의 real-estate-search 로그로 확인됨), 이 단계는 배치를
       // 16개까지 키워도 data.go.kr 쪽 부담은 위 배치(16개 동시호출)와 같음.
       if (env.KAKAO_API_KEY) {
-        const candidates = items.filter(function (it) { return it._kaptCode && it._addr; });
-        await runBatched(candidates, 16, 1000, async function (it) {
-          it.nearby = await fetchKakaoDistance(env, it._kaptCode, it._addr, molitKeyForKapt);
+        const candidates = aptList.filter(function (apt) { return apt.basis && apt.basis.addr; });
+        await runBatched(candidates, 16, 1000, async function (apt) {
+          apt.nearby = await fetchKakaoDistance(env, apt.code, apt.basis.addr, molitKeyForKapt);
         });
       }
-      items.forEach(function (it) { delete it._kaptCode; delete it._addr; });
+      matchedItems.forEach(function (it) {
+        const apt = apts[it._kaptCode];
+        it.households = apt.basis ? apt.basis.households : null;
+        it.kaptInfo = apt.detail || null;
+        if (apt.nearby !== undefined) it.nearby = apt.nearby;
+        delete it._kaptCode;
+      });
     }
 
     const text = JSON.stringify({ items: items, months: months });
-    await env.DATA.put(cacheKey, text, { expirationTtl: 60 * 60 * 6 }); // 6h — 실거래가 신고는 실시간이 아니라 하루 몇 번만 갱신돼도 충분
+    // 실거래가 3개월치 중 일부를 못 받은 경우도 같은 이유로 짧게만 저장함
+    if (results.some(function (res) { return res.status !== 'fulfilled'; })) incomplete = true;
+    await env.DATA.put(cacheKey, text, { expirationTtl: incomplete ? 60 * 5 : 60 * 60 * 6 }); // 빈칸이 섞였으면 5분, 아니면 6h — 실거래가 신고는 실시간이 아니라 하루 몇 번만 갱신돼도 충분
     return new Response(text, { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
   } catch (e) {
     return json({ error: '실거래가 데이터를 가져오지 못했어요.' }, 502);

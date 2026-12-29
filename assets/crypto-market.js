@@ -101,9 +101,7 @@
     ctx.clearRect(0, 0, w, h);
     if (!prices.length) return;
 
-    var isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
-      (document.documentElement.getAttribute('data-theme') !== 'light' &&
-        window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     var accent = isDark ? (cssVar('--good') || '#4ADE94') : (cssVar('--accent') || '#4338CA');
     var border = cssVar('--border') || '#E7E7E4';
     var muted = cssVar('--text-muted') || '#6B6D70';
@@ -793,9 +791,7 @@
     // the circles, which is exactly what makes zooming in useful here.
     ctx.setTransform(dpr * tvlBubbleView.scale, 0, 0, dpr * tvlBubbleView.scale, dpr * tvlBubbleView.ox, dpr * tvlBubbleView.oy);
 
-    var isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
-      (document.documentElement.getAttribute('data-theme') !== 'light' &&
-        window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
     // draw big-to-small (not the shuffled placement order) so a large
     // circle drawn after a small one in placement order never paints over
