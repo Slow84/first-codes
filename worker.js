@@ -1589,6 +1589,7 @@ const NEWS_TRANSLATION_PROMPT = [
 const NEWS_UNITS = { k: 3, thousand: 3, m: 6, million: 6, b: 9, billion: 9, t: 12, trillion: 12,
   십: 1, 백: 2, 천: 3, 만: 4, 억: 8, 조: 12 };
 const NEWS_MONEY = [
+  ['다른 달러', /(?:^|[^a-z])(?!us)[a-z]{1,2}[$]$/, /^(?:캐나다|호주|홍콩|싱가포르)\s*달러/], // C$, A$, HK$ 등
   ['달러', /[$]$/, /^(?:달러|dollars?\b|usd\b)/], ['유로', /€$/, /^(?:유로|euros?\b|eur\b)/],
   ['파운드', /£$/, /^(?:파운드|pounds?\b|gbp\b)/], ['원', /₩$/, /^(?:원(?!칙|인|천)|won\b|krw\b)/],
   ['엔', /¥$/, /^(?:엔|yen\b|jpy\b)/], ['위안', /(?!)/, /^(?:위안|yuan\b|cny\b)/]
@@ -1603,7 +1604,7 @@ function newsNumbers(text) {
     const [whole, fraction = ''] = m[1].split('.');
     if (fraction.length > 20) return null;
     const value = BigInt(whole + fraction) * 10n ** BigInt(20 + scale - fraction.length);
-    const before = s.slice(Math.max(0, m.index - 4), m.index).trimEnd();
+    const before = s.slice(Math.max(0, m.index - 5), m.index).trimEnd();
     // 1억 3,960만 / 4만 7천처럼 바로 이어지는 작은 단위만 합침.
     if (prevEnd === m.index && prevScale > scale && !m[5]) values[values.length - 1].value += value;
     else {
@@ -1613,7 +1614,7 @@ function newsNumbers(text) {
     prevEnd = m.index + m[0].length;
     prevScale = !m[2] && !m[5] ? scale : 0;
     const last = values[values.length - 1];
-    const after = NEWS_MONEY.find(c => c[2].test(s.slice(prevEnd, prevEnd + 8)));
+    const after = NEWS_MONEY.find(c => c[2].test(s.slice(prevEnd, prevEnd + 10)));
     if (after) last.money = after[0];
     last.month = s[prevEnd] === '월';
   }
@@ -1663,7 +1664,7 @@ const NEWS_COINS = [
   [/\bwrapped (?:ethereum|ether|eth)\b|\bweth\b/i, /(?:래핑|랩트|랩드|포장)(?:된)?\s*(?:이더리움|이더|eth(?:er(?:eum)?)?)/i],
   [/\b[Ee]thereum [Cc]lassic\b|\bETC\b/, /이더리움\s*클래식/],
   [/\bbitcoins?\b|\bbtc\b/i, /비트코인/], [/\bethereum\b|\bether\b|\beth\b/i, /이더리움|이더(?![가-힣]{2})/],
-  [/\bRipple\b(?! effect)|\bxrp\b/, /리플|엑스알피/, /\bripple\b|\bxrp\b/i], [/\b[Ss]olana\b|\bSOL\b/, /솔라나/],
+  [/\bRipple\b(?! effect)|\b[Xx][Rr][Pp]\b/, /리플|엑스알피/, /\bripple\b|\bxrp\b/i], [/\b[Ss]olana\b|\bSOL\b/, /솔라나/],
   [/\bdoge(?:coin)?\b/i, /도지코인|도지/], [/\b[Cc]ardano\b|\bADA\b/, /카르다노|에이다/],
   [/\blitecoin\b|\bltc\b/i, /라이트코인/], [/\b[Cc]hain[Ll]ink\b|\bLINK\b/, /체인링크/],
   [/\baave\b/i, /에이브|아베/], [/\btether\b|\busdt\b/i, /테더/], [/\busdc\b/i, /유에스디씨|유에스디코인/],
@@ -1725,8 +1726,8 @@ function checkNewsTranslation(title, text) {
   if (pairs && pairs !== newsPairs(koCoins.found, koNumbers)) return null;
 
   // 오름·내림과 배수가 정반대일 때만 거부. 애매하면 통과.
-  const dir = newsDirection(title, /\b(?:ris(?:es?|ing)|rose|gain(?:s|ed)?|surg(?:es?|ed|ing)|soar(?:s|ed|ing)?|jump(?:s|ed)?|rall(?:y|ies|ied)|climb(?:s|ed)?|spik(?:es?|ed))\b/i,
-    /\b(?:fall(?:s|ing)?|fell|drop(?:s|ped)?|plung(?:es?|ed)|slump(?:s|ed)?|slid(?:es?|ing)?|tumbl(?:es?|ed)|crash(?:es|ed)?|declin(?:es?|ed)|sinks?|dips?|dipped)\b/i);
+  const dir = newsDirection(title, /\b(?:ris(?:es?|ing)|rose|gain(?:s|ed)?|surg(?:es?|ed|ing)|soar(?:s|ed|ing)?|jump(?:s|ed)?|rall(?:y|ies|ied)|climb(?:s|ed)?|spik(?:es?|ed)|up \$?\d[\d.,]*%?)(?!\w)/i,
+    /\b(?:fall(?:s|ing)?|fell|drop(?:s|ped)?|plung(?:es?|ed)|slump(?:s|ed)?|slid(?:es?|ing)?|tumbl(?:es?|ed)|crash(?:es|ed)?|declin(?:es?|ed)|sinks?|dips?|dipped|loses?|sheds?|shrinks?|down \$?\d[\d.,]*%?)(?!\w)/i);
   const koDir = newsDirection(ko, /상승|급등|폭등|반등|치솟|올라|올랐|오르|증가/, /하락|급락|폭락|추락|떨어|내려|내렸|감소|반납|꺾|주춤|둔화|제동|멈/);
   if (dir * koDir < 0) return null;
   const times = [[/\b(?:doubl(?:es?|ed|ing)|twice)\b/i, /(?:두|(?<![\d.])2)\s*배|갑절/], [/\btripl(?:es?|ed|ing)\b/i, /(?:세|(?<![\d.])3)\s*배/], [/\b(?:half|halv(?:es?|ed|ing))\b/i, /절반|반토막/]];
@@ -1734,7 +1735,7 @@ function checkNewsTranslation(title, text) {
   if (enTimes.length && koTimes.some(t => !enTimes.includes(t))) return null;
 
   for (const term of title.match(/\b[A-Z][A-Z0-9]{1,9}\b/g) || []) {
-    if (NEWS_STAT_TICKER_BLOCKLIST.includes(term) || ['UAE', 'OCC', 'BNY', 'AI', 'VPN', 'GENIUS'].includes(term)) continue;
+    if (/^Q[1-4]$/.test(term) || NEWS_STAT_TICKER_BLOCKLIST.includes(term) || ['UAE', 'OCC', 'BNY', 'AI', 'VPN', 'GENIUS'].includes(term)) continue;
     const coin = newsCoins(term, false);
     if (!coin.found.length && !coin.maybe.length && !new RegExp('\\b' + term + '\\b').test(ko)) return null;
   }
