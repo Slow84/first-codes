@@ -1543,10 +1543,14 @@ async function translateTitle(env, link, title) {
     // previous version of this check didn't catch it, so it briefly got
     // cached as if it were a real translation. Must check for this
     // explicitly since it's still a "successful" HTTP response.
-    if (!ko || /^MYMEMORY WARNING/i.test(ko)) return null;
+    if (!ko || /^MYMEMORY WARNING/i.test(ko)) {
+      console.warn('news-translate', res.status, String(ko || (data && data.responseDetails)).slice(0, 120));
+      return null;
+    }
     await env.DATA.put(cacheKey, ko, { expirationTtl: 60 * 60 * 24 * 14 }); // 2 weeks — well past when an article stops showing up in the feed anyway
     return ko;
   } catch (e) {
+    console.warn('news-translate', e && e.message);
     return null; // translation failure just means the card falls back to the English title
   }
 }
@@ -1554,7 +1558,6 @@ async function translateTitle(env, link, title) {
 const NEWS_KEY = 'news:v6';
 const NEWS_FRESH_MS = 20 * 60 * 1000;
 const NEWS_TTL = 6 * 60 * 60; // 일시 장애는 견디되 반나절 전 소식을 최신으로 보여주지 않음
-let newsRefresh = null;
 
 async function handleNews(env, ctx) {
   const cached = await env.DATA.get(NEWS_KEY);
@@ -1567,21 +1570,18 @@ async function handleNews(env, ctx) {
     }
     return json(news);
   }
-  let result = await refreshNews(env, false);
-  // 6시간 경계에서 다른 요청의 갱신이 대기 표식 때문에 생략됐다면 직접 받아옴.
-  if (result === undefined) result = await refreshNews(env, false);
+  const result = await refreshNews(env, false);
   return result ? json(result) : json({ error: '뉴스를 가져오지 못했어요.' }, 502);
 }
 
 function refreshNews(env, background) {
-  // 같은 실행 환경에선 결과를 공유. 다른 서버끼리는 KV 전파 전에 중복될 수 있음.
-  if (!newsRefresh) {
-    newsRefresh = loadNews(env, background).catch(function () {
-      console.warn('news-refresh failed');
-      return null;
-    }).finally(function () { newsRefresh = null; });
-  }
-  return newsRefresh;
+  // 진행 중인 갱신(promise)을 전역 변수로 여러 요청이 같이 기다리게 하지 않음 —
+  // Workers는 시작한 요청이 끝나면 그 결과를 버려서, 기다리던 다른 요청이 멈출 수 있음.
+  // 중복 갱신은 loadNews의 KV 표식으로만 줄임(전파 전 몇 건은 겹칠 수 있음).
+  return loadNews(env, background).catch(function (e) {
+    console.warn('news-refresh failed', e && e.message);
+    return null;
+  });
 }
 
 async function loadNews(env, background) {
@@ -1825,5 +1825,6 @@ export default {
     ctx.waitUntil(logNewsStatPoint(env));
     ctx.waitUntil(refreshBithumbHourlyData(env));
     ctx.waitUntil(maybeAutoRefreshKaptRegionList(env));
+    ctx.waitUntil(refreshNews(env, true)); // 방문자가 뜸해도 저장된 뉴스가 6시간 뒤 사라지지 않게
   }
 };
