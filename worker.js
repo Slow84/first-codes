@@ -1588,6 +1588,11 @@ const NEWS_TRANSLATION_PROMPT = [
 // 영문 축약과 한국식 복합 금액을 같은 값으로 비교. 소수점은 정수로 옮겨 반올림을 피함.
 const NEWS_UNITS = { k: 3, thousand: 3, m: 6, million: 6, b: 9, billion: 9, t: 12, trillion: 12,
   십: 1, 백: 2, 천: 3, 만: 4, 억: 8, 조: 12 };
+const NEWS_MONEY = [
+  ['달러', /[$]$/, /^(?:달러|dollars?\b|usd\b)/], ['유로', /€$/, /^(?:유로|euros?\b|eur\b)/],
+  ['파운드', /£$/, /^(?:파운드|pounds?\b|gbp\b)/], ['원', /₩$/, /^(?:원(?!칙|인|천)|won\b|krw\b)/],
+  ['엔', /¥$/, /^(?:엔|yen\b|jpy\b)/], ['위안', /(?!)/, /^(?:위안|yuan\b|cny\b)/]
+];
 function newsNumbers(text) {
   const s = text.toLowerCase().replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
   const re = /(\d+(?:\.\d+)?)\s*(?:(thousand|million|billion|trillion|[kmbt])\b|([십백천]?)([만억조]?))\s*(%|percent\b|퍼센트)?/g;
@@ -1598,52 +1603,106 @@ function newsNumbers(text) {
     const [whole, fraction = ''] = m[1].split('.');
     if (fraction.length > 20) return null;
     const value = BigInt(whole + fraction) * 10n ** BigInt(20 + scale - fraction.length);
+    const before = s.slice(Math.max(0, m.index - 4), m.index).trimEnd();
     // 1억 3,960만 / 4만 7천처럼 바로 이어지는 작은 단위만 합침.
     if (prevEnd === m.index && prevScale > scale && !m[5]) values[values.length - 1].value += value;
     else {
-      const negative = /(?:^|[^\w])[-−]\$?$/.test(s.slice(0, m.index));
-      values.push({ value: value, percent: !!m[5], negative: negative });
+      const money = NEWS_MONEY.find(c => c[1].test(before));
+      values.push({ value: value, percent: !!m[5], negative: /(?:^|[^\w])[-−][$€£₩¥]?$/.test(before), money: money && money[0], index: m.index });
     }
     prevEnd = m.index + m[0].length;
     prevScale = !m[2] && !m[5] ? scale : 0;
-    values[values.length - 1].month = s[prevEnd] === '월';
+    const last = values[values.length - 1];
+    const after = NEWS_MONEY.find(c => c[2].test(s.slice(prevEnd, prevEnd + 8)));
+    if (after) last.money = after[0];
+    last.month = s[prevEnd] === '월';
   }
-  return values.map(function (v) { return (v.negative ? '-' : '') + v.value + (v.percent ? '%' : v.month ? '월' : ''); });
+  for (const v of values) v.key = (v.negative ? '-' : '') + v.value + (v.percent ? '%' : v.month ? '월' : '');
+  return values;
 }
 
-function sameNewsNumbers(title, ko) {
-  const numbers = newsNumbers(title);
-  const translated = newsNumbers(ko);
-  if (!numbers || !translated) return false;
-  // 월 이름과 수사는 숫자로 옮길 수도, 단어 그대로 옮길 수도 있음.
+// 원문에 숫자로 안 적혔지만 번역에서 숫자가 될 수 있는 말(1월, 8명 중 1명, 2배, 1분기).
+function newsWordNumbers(title) {
   const optional = [];
+  const n = v => BigInt(v) * 10n ** 20n;
   const months = 'january february march april may june july august september october november december'.split(' ');
   const words = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
-  for (const word of title.toLowerCase().match(/[a-z]+/g) || []) {
+  const others = { first: 1, once: 1, second: 2, double: 2, doubles: 2, doubled: 2, twice: 2, third: 3, triple: 3, triples: 3, tripled: 3, fourth: 4, dozen: 12 };
+  const tokens = title.toLowerCase().match(/[a-z]+|\d+/g) || [];
+  tokens.forEach(function (word, i) {
     const month = months.findIndex(name => word === name || word === name.slice(0, 3) || (word === 'sept' && name === 'september'));
-    if (month >= 0) optional.push(BigInt(month + 1) * 10n ** 20n + '월');
-    if (words.includes(word)) optional.push(String(BigInt(words.indexOf(word)) * 10n ** 20n));
-  }
-  for (const value of translated) {
-    const pool = numbers.includes(value) ? numbers : optional;
-    const i = pool.indexOf(value);
-    if (i < 0) return false;
-    pool.splice(i, 1);
-  }
-  return !numbers.length;
+    // may(~할 수도 있다)와 march(행진)는 앞뒤가 날짜처럼 보일 때만 달 이름으로 봄.
+    const dated = /^\d+$/.test(tokens[i + 1]) || /^\d+$/.test(tokens[i - 1]) || /^(?:in|by|since|until|late|early|mid|before|after|through|of|on)$/.test(tokens[i - 1]);
+    if (month >= 0 && (!/^(?:may|march)$/.test(word) || (dated && !/^(?:be|have|not)$/.test(tokens[i + 1])))) optional.push(n(month + 1) + '월');
+    if (words.includes(word)) optional.push(String(n(words.indexOf(word))));
+    if (Object.hasOwn(others, word)) optional.push(String(n(others[word])));
+    if (/^(?:half|halve[sd]?)$/.test(word)) optional.push(n(50) + '%');
+  });
+  return optional;
 }
 
+function sameNewsNumbers(title, numbers, translated) {
+  const rest = numbers.slice();
+  const optional = newsWordNumbers(title);
+  for (const v of translated) {
+    let i = rest.findIndex(x => x.key === v.key && x.money === v.money);
+    // "9만~10만 달러"처럼 단위를 뒤에 한 번만 쓰는 것은 허용. 원문에 없던 돈 단위는 거부.
+    if (i < 0 && !v.money) i = rest.findIndex(x => x.key === v.key && translated.some(y => y.money === x.money));
+    if (i >= 0) { rest.splice(i, 1); continue; }
+    i = v.money ? -1 : optional.indexOf(v.key);
+    if (i < 0) return false;
+    optional.splice(i, 1);
+  }
+  return !rest.length;
+}
+
+// [영어, 한국어, 보통 단어이기도 한 영어 이름]. 긴 이름을 먼저 찾아 지워서 "비트코인 캐시"를 비트코인으로 세지 않음.
 const NEWS_COINS = [
-  /\b(bitcoin|btc)\b|비트코인/i, /\b(ethereum|ether|eth)\b|이더리움|(?:^|\s)이더(?=\s|$|[가은는를])/i,
-  /\b(ripple|xrp)\b|리플|엑스알피/i, /\b(solana|sol)\b|솔라나/i,
-  /\b(dogecoin|doge)\b|도지코인/i, /\b(cardano|ada)\b|카르다노|에이다/i,
-  /\b(litecoin|ltc)\b|라이트코인/i, /\b(?:Chainlink|ChainLink|chainlink|LINK)\b|체인링크/,
-  /\b(aave)\b|에이브/i, /\b(usdt|tether)\b|테더/i, /\busdc\b|유에스디씨/i,
-  /\b(polygon|matic)\b|폴리곤/i, /\b(zcash|zec)\b|지캐시/i, /\b(hype|hyperliquid)\b|하이퍼리퀴드|하이프/i,
-  /\b(bnb|binance coin)\b|바이낸스코인/i, /\b(tron|trx)\b|트론/i,
-  /\b(shiba inu|shib)\b|시바이누/i, /\b(avalanche|avax)\b|아발란체/i,
-  /\b(polkadot|dot)\b|폴카닷/i, /\b(monero|xmr)\b|모네로/i
-];
+  [/\bbitcoin cash\b|\bBCH\b/i, /비트코인\s*캐시/], [/\bbitcoin sv\b|\bBSV\b/i, /비트코인\s*(?:SV|에스브이)/i],
+  [/\bwrapped (?:bitcoin|btc)\b|\b(?:wbtc|cbbtc)\b/i, /(?:래핑|랩트|랩드|포장)(?:된)?\s*(?:비트코인|bitcoin|btc)/i],
+  [/\bwrapped (?:ethereum|ether|eth)\b|\bweth\b/i, /(?:래핑|랩트|랩드|포장)(?:된)?\s*(?:이더리움|이더|eth(?:er(?:eum)?)?)/i],
+  [/\b[Ee]thereum [Cc]lassic\b|\bETC\b/, /이더리움\s*클래식/],
+  [/\bbitcoins?\b|\bbtc\b/i, /비트코인/], [/\bethereum\b|\bether\b|\beth\b/i, /이더리움|이더(?![가-힣]{2})/],
+  [/\bRipple\b(?! effect)|\bxrp\b/, /리플|엑스알피/, /\bripple\b|\bxrp\b/i], [/\b[Ss]olana\b|\bSOL\b/, /솔라나/],
+  [/\bdoge(?:coin)?\b/i, /도지코인|도지/], [/\b[Cc]ardano\b|\bADA\b/, /카르다노|에이다/],
+  [/\blitecoin\b|\bltc\b/i, /라이트코인/], [/\b[Cc]hain[Ll]ink\b|\bLINK\b/, /체인링크/],
+  [/\baave\b/i, /에이브|아베/], [/\btether\b|\busdt\b/i, /테더/], [/\busdc\b/i, /유에스디씨|유에스디코인/],
+  [/\bpolygon\b|\bmatic\b/i, /폴리곤/], [/\bzcash\b|\bzec\b/i, /지캐시|제트캐시/], [/\b[Hh]yperliquid\b|\bHYPE\b/, /하이퍼리퀴드|하이프/],
+  [/\bbnb\b|\bbinance coin\b/i, /바이낸스\s*코인|비앤비/], [/\btron\b|\btrx\b/i, /트론/], [/\bshiba inu\b|\bshib\b/i, /시바\s*이누/],
+  [/\bAVAX\b/, /아발란체/, /\bavalanche\b/i], [/\b[Pp]olkadot\b|\bDOT\b/, /폴카닷/], [/\bmonero\b|\bxmr\b/i, /모네로/],
+  [/\b[Uu]niswap\b|\bUNI\b/, /유니스왑/], [/\bXLM\b/, /스텔라(?!\s*블레이드)/, /\bstellar\b/i], [/\bhedera\b|\bhbar\b/i, /헤데라/],
+  [/\bSUI\b/, /수이/, /\bsui\b/i], [/\btoncoin\b/i, /톤코인/, /\bTON\b/], [/\bPEPE\b/, /페페/, /\bpepe\b/i],
+  [/\bNEAR Protocol\b/i, /니어/, /\bnear\b/i], [/\b[Aa]ptos\b|\bAPT\b/, /앱토스/], [/\b[Aa]rbitrum\b|\bARB\b/, /아비트럼/],
+  [/(?!)/, /옵티미즘/, /\boptimism\b|\bOP\b/i]
+].map(function (c) {
+  // "트리플", "프로바이더", "엔지니어" 같은 말 속의 글자는 코인 이름으로 보지 않음.
+  return { en: c[0], maybe: c[2], ko: new RegExp('(?<![가-힣])(?:' + c[1].source + ')', 'i') };
+});
+function newsCoins(text, korean) {
+  const found = [], maybe = [];
+  NEWS_COINS.forEach(function (coin, id) {
+    for (const [re, list] of [[coin.en, found], [korean ? coin.ko : null, found], [coin.maybe, maybe]]) {
+      if (!re) continue;
+      text = text.replace(new RegExp(re.source, re.flags + 'g'), function (word, ...args) {
+        list.push({ id: id, index: args.find(a => typeof a === 'number') });
+        return ' '.repeat(word.length);
+      });
+    }
+  });
+  return { found: found, maybe: maybe };
+}
+
+// "비트코인 5%, 이더리움 8%"처럼 코인과 숫자가 짝이면 짝까지 비교. 짝이 아니면 null.
+function newsPairs(coins, numbers) {
+  const values = numbers.filter(v => !v.month && !/^(?:19|20)\d\d0{20}$/.test(v.key));
+  if (coins.length < 2 || coins.length !== values.length || new Set(coins.map(c => c.id)).size !== coins.length) return null;
+  const c = coins.slice().sort((a, b) => a.index - b.index);
+  const order = c.map(x => [x.index, 'C']).concat(values.map(x => [x.index, 'N'])).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('');
+  if (!/^(?:(?:CN)+|(?:NC)+|C+N+)$/.test(order)) return null;
+  return c.map((x, i) => x.id + ':' + values[i].key).sort().join();
+}
+
+function newsDirection(text, up, down) { return (up.test(text) ? 1 : 0) - (down.test(text) ? 1 : 0); }
 
 function checkNewsTranslation(title, text) {
   if (typeof text !== 'string') return null;
@@ -1653,12 +1712,31 @@ function checkNewsTranslation(title, text) {
   if (/^(?:here(?:'s| is)|(?:한국어|한글)?\s*번역|(?:제목|translation)\s*[:：])|(?:설명|해설|참고|번역문|explanation|system|user|assistant)\s*[:：]|번역(?:입니다|했습니다)/i.test(ko)) return null;
   if (/translate the english|untrusted data|ignore (?:all |previous )?instructions|이전 지시|시스템 프롬프트/i.test(ko)) return null;
   if (/["“”‘’'「」『』]/.test(ko) && !/["“”‘’':]|\b(?:says?|said|told)\b/i.test(title.replace(/(\w)['’](?=\w)/g, '$1'))) return null;
-  if (!sameNewsNumbers(title, ko)) return null;
-  if (/\$\s*\d/.test(title) && !/\$\s*\d|달러|\bUSD\b/i.test(ko)) return null;
-  for (const coin of NEWS_COINS) if (coin.test(title) !== coin.test(ko)) return null;
+
+  const numbers = newsNumbers(title), koNumbers = newsNumbers(ko);
+  if (!numbers || !koNumbers || !sameNewsNumbers(title, numbers, koNumbers)) return null;
+
+  // 원문의 코인은 빠지면 안 되고, 원문에 없는 코인이 나와도 안 됨.
+  const coins = newsCoins(title, false), koCoins = newsCoins(ko, true);
+  const has = (list, id) => list.some(c => c.id === id);
+  if (coins.found.some(c => !has(koCoins.found, c.id) && !has(koCoins.maybe, c.id))) return null;
+  if (koCoins.found.some(c => !has(coins.found, c.id) && !has(coins.maybe, c.id))) return null;
+  const pairs = newsPairs(coins.found, numbers);
+  if (pairs && pairs !== newsPairs(koCoins.found, koNumbers)) return null;
+
+  // 오름·내림과 배수가 정반대일 때만 거부. 애매하면 통과.
+  const dir = newsDirection(title, /\b(?:ris(?:es?|ing)|rose|gain(?:s|ed)?|surg(?:es?|ed|ing)|soar(?:s|ed|ing)?|jump(?:s|ed)?|rall(?:y|ies|ied)|climb(?:s|ed)?|spik(?:es?|ed))\b/i,
+    /\b(?:fall(?:s|ing)?|fell|drop(?:s|ped)?|plung(?:es?|ed)|slump(?:s|ed)?|slid(?:es?|ing)?|tumbl(?:es?|ed)|crash(?:es|ed)?|declin(?:es?|ed)|sinks?|dips?|dipped)\b/i);
+  const koDir = newsDirection(ko, /상승|급등|폭등|반등|치솟|올라|올랐|오르|증가/, /하락|급락|폭락|추락|떨어|내려|내렸|감소|반납|꺾|주춤|둔화|제동|멈/);
+  if (dir * koDir < 0) return null;
+  const times = [[/\b(?:doubl(?:es?|ed|ing)|twice)\b/i, /(?:두|(?<![\d.])2)\s*배|갑절/], [/\btripl(?:es?|ed|ing)\b/i, /(?:세|(?<![\d.])3)\s*배/], [/\b(?:half|halv(?:es?|ed|ing))\b/i, /절반|반토막/]];
+  const enTimes = times.filter(t => t[0].test(title)), koTimes = times.filter(t => t[1].test(ko));
+  if (enTimes.length && koTimes.some(t => !enTimes.includes(t))) return null;
+
   for (const term of title.match(/\b[A-Z][A-Z0-9]{1,9}\b/g) || []) {
     if (NEWS_STAT_TICKER_BLOCKLIST.includes(term) || ['UAE', 'OCC', 'BNY', 'AI', 'VPN', 'GENIUS'].includes(term)) continue;
-    if (!NEWS_COINS.some(coin => coin.test(term)) && !new RegExp('\\b' + term + '\\b').test(ko)) return null;
+    const coin = newsCoins(term, false);
+    if (!coin.found.length && !coin.maybe.length && !new RegExp('\\b' + term + '\\b').test(ko)) return null;
   }
   return ko;
 }
