@@ -94,7 +94,7 @@
   // Use the English overview where available.
   var MOBILE_LINKS = [
     { href: isEnglish ? '/en/economy/' : '/economy/index.html', label: 'Economy', ko: '경제' },
-    { href: '/life/index.html', label: 'Life', ko: '생활' },
+    { href: isEnglish ? '/en/life/' : '/life/index.html', label: 'Life', ko: '생활' },
     { href: '/crypto/index.html', label: 'Crypto', ko: '코인' },
     { href: '/real-estate/index.html', label: 'Real Estate', ko: '부동산' },
     { href: '/ai/index.html', label: 'AI', ko: 'AI' },
