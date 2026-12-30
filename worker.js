@@ -1033,6 +1033,36 @@ async function fetchKakaoDistance(env, kaptCode, addr, molitKey) {
   }
 }
 
+// 검색에서 비었던 이름 중 국토부 관리비 공개자료(apt.koreacharts.com/apt/단지코드/contents.html)
+// 지번과 대조한 것만 사용. 시군구·법정동·지번·거래명이 전부 같아야 함.
+const KAPT_ALIASES = {
+  '41135 서현동 308 효자촌(대우)': ['서현효자촌그린타운', 'A46376107'],
+  '41135 정자동 112 한솔마을(5단지)(주공)': ['정자한솔마을주공5차', 'A46383329'],
+  '41135 야탑동 330 장미마을(코오롱)1': ['야탑장미마을코오롱', 'A46378822'],
+  '41135 구미동 211 무지개(1단지)(대림)': ['분당무지개마을대림', 'A46370313'],
+  '41135 구미동 202 무지개(2단지)(엘지)': ['구미무지개마을엘지', 'A46370516'],
+  '41135 구미동 201 무지개(3단지)(신한)': ['무지개마을신한,건영', 'A10023454'],
+  '41135 구미동 201 무지개(3단지)(건영)': ['무지개마을신한,건영', 'A10023454'],
+  '41135 구미동 63 까치마을(4단지)(선경)': ['까치마을4단지롯데선경', 'A46374321'],
+  '41135 운중동 921 산운마을12단지판교센트럴포레와이시티': ['산운12단지판교센트럴포레', 'A46379103'],
+  '41135 운중동 958 산운마을9단지(대방노블랜드)': ['판교대방노블랜드', 'A46379101'],
+  '11650 서초동 1454-29 서초한신': ['서초한신플러스타운', 'A13786704'],
+  '11350 중계동 585 중계3우성': ['중계우성3차', 'A13986201'],
+  '11350 중계동 360-16 주공10': ['중계주공10단지', 'A13986004'],
+  '11350 중계동 358-2 주공4': ['중계주공4단지', 'A13922406'],
+  '11350 중계동 502-1 중계그린1단지': ['중계그린', 'A13986306'],
+  '11350 월계동 13 미륭': ['월계시영고층', 'A13984005'],
+  '11350 공릉동 743 공릉동한보에센시티아파트': ['공릉한보', 'A13924003'],
+  '11350 공릉동 754 삼익2차아파트': ['공릉삼익2차', 'A13980403'],
+  '11350 공릉동 756 신성미소지움아파트': ['공릉신성미소지움', 'A13980401'],
+  '11350 상계동 765 상계주공1(고층)': ['상계주공1단지', 'A13983105'],
+  '11350 상계동 765 상계주공1(저층)': ['상계주공1단지', 'A13983105'],
+  '11350 상계동 1318 노원IPARK': ['노원아이파크', 'A10020986'],
+  '11350 상계동 1282 상계2차중앙하이츠': ['상계중앙하이츠2차', 'A13920209'],
+  '11350 상계동 1309 한일유앤아이': ['상계한일유엔아이', 'A13920205'],
+  '11350 상계동 639 보람아파트': ['상계보람', 'A13982604']
+};
+
 async function handleRealEstateSearch(url, env) {
   if (!env.MOLIT_API_KEY) return json({ error: '실거래가 조회 기능이 아직 설정되지 않았어요.' }, 502);
   const lawdCd = (url.searchParams.get('lawdCd') || '').trim();
@@ -1057,7 +1087,8 @@ async function handleRealEstateSearch(url, env) {
   // v16: 방금 전 배포에서 data.go.kr 초당 요청 제한에 걸려 실패한 검색 결과가
   // 이미 re-search15로 캐시돼 있을 수 있어(6시간) 키 변경.
   // v17: 빈칸이 섞인 채 6시간 저장된 예전 결과를 버리려고 키 변경(2026-12-29).
-  const cacheKey = 're-search17:' + lawdCd + ':' + budget;
+  // v18: 지번까지 확인된 단지의 등록명 연결 추가.
+  const cacheKey = 're-search18:' + lawdCd + ':' + budget;
   const cached = await env.DATA.get(cacheKey);
   if (cached) return new Response(cached, { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 
@@ -1210,7 +1241,16 @@ async function handleRealEstateSearch(url, env) {
         }
         return candidates.filter(function (c, i, arr) { return c && arr.indexOf(c) === i; });
       }
-      function findKaptCode(rawName) {
+      function findKaptCode(it) {
+        const rawName = it.name;
+        const alias = KAPT_ALIASES[[lawdCd, it.dong, it.jibun, rawName].join(' ')];
+        if (alias) {
+          // 등록명이 중복되거나 코드가 바뀌면 비워 둠. 비슷한 다른 단지로 넘어가지 않음.
+          const hits = kaptListNoSpace.filter(function (pair) {
+            return pair[0].replace(/아파트$/, '') === alias[0];
+          });
+          return hits.length === 1 && hits[0][1] === alias[1] ? alias[1] : null;
+        }
         const candidates = buildCandidates(rawName);
         for (var i = 0; i < candidates.length; i++) {
           const c = candidates[i];
@@ -1245,7 +1285,7 @@ async function handleRealEstateSearch(url, env) {
       }
       const matchedItems = [];
       items.slice(0, KAPT_LOOKUP_LIMIT).forEach(function (it) {
-        const kaptCode = findKaptCode(it.name);
+        const kaptCode = findKaptCode(it);
         if (!kaptCode) { it.households = null; it.kaptInfo = null; return; }
         it._kaptCode = kaptCode;
         matchedItems.push(it);
@@ -1511,14 +1551,49 @@ async function translateTitle(env, link, title) {
   }
 }
 
-async function handleNews(env) {
-  const cacheKey = 'news:v6'; // bumped for the new titleKo field
-  const cached = await env.DATA.get(cacheKey);
-  if (cached) return new Response(cached, { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+const NEWS_KEY = 'news:v6';
+const NEWS_FRESH_MS = 20 * 60 * 1000;
+const NEWS_TTL = 6 * 60 * 60; // 일시 장애는 견디되 반나절 전 소식을 최신으로 보여주지 않음
+let newsRefresh = null;
 
+async function handleNews(env, ctx) {
+  const cached = await env.DATA.get(NEWS_KEY);
+  const news = cached && JSON.parse(cached);
+  const age = news && news.updatedAt != null ? Date.now() - news.updatedAt : NEWS_FRESH_MS;
+  if (news && Array.isArray(news.items) && news.items.length && age < NEWS_TTL * 1000) {
+    // 이전 형식은 시각이 없어도 원래 20분 안에 만료됨. 응답 전에 갱신을 기다리지 않음.
+    if (age >= NEWS_FRESH_MS) {
+      ctx.waitUntil(refreshNews(env, true));
+    }
+    return json(news);
+  }
+  let result = await refreshNews(env, false);
+  // 6시간 경계에서 다른 요청의 갱신이 대기 표식 때문에 생략됐다면 직접 받아옴.
+  if (result === undefined) result = await refreshNews(env, false);
+  return result ? json(result) : json({ error: '뉴스를 가져오지 못했어요.' }, 502);
+}
+
+function refreshNews(env, background) {
+  // 같은 실행 환경에선 결과를 공유. 다른 서버끼리는 KV 전파 전에 중복될 수 있음.
+  if (!newsRefresh) {
+    newsRefresh = loadNews(env, background).catch(function () {
+      console.warn('news-refresh failed');
+      return null;
+    }).finally(function () { newsRefresh = null; });
+  }
+  return newsRefresh;
+}
+
+async function loadNews(env, background) {
+  if (background) {
+    // 장애 때도 방문마다 번역을 재시도하지 않도록 잠시 쉼. 첫 로딩은 막지 않음.
+    const key = 'news:refresh';
+    if (await env.DATA.get(key)) return;
+    await env.DATA.put(key, '1', { expirationTtl: 120 });
+  }
   const results = await Promise.allSettled(NEWS_FEEDS.map(function (feed) {
     return fetch(feed.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; sloworldbot/1.0)' } })
-      .then(function (r) { return r.text(); })
+      .then(function (r) { return r.ok ? r.text() : ''; })
       .then(function (xml) { return parseRss(xml, feed.source); });
   }));
 
@@ -1526,18 +1601,20 @@ async function handleNews(env) {
   results.forEach(function (res) {
     if (res.status === 'fulfilled') items = items.concat(res.value);
   });
-  if (!items.length) return json({ error: '뉴스를 가져오지 못했어요.' }, 502);
+  if (!items.length) return null;
 
   items.sort(function (a, b) { return new Date(b.pubDate) - new Date(a.pubDate); });
   items = items.slice(0, 40);
 
+  const translations = new Map(); // 같은 링크가 여러 번 들어와도 번역은 한 번만
   await Promise.all(items.map(async function (it) {
-    it.titleKo = await translateTitle(env, it.link, it.title);
+    if (!translations.has(it.link)) translations.set(it.link, translateTitle(env, it.link, it.title));
+    it.titleKo = await translations.get(it.link);
   }));
 
-  const text = JSON.stringify({ items: items });
-  await env.DATA.put(cacheKey, text, { expirationTtl: 60 * 20 }); // 20 min — RSS itself updates hourly
-  return new Response(text, { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+  const news = { items: items, updatedAt: Date.now() };
+  await env.DATA.put(NEWS_KEY, JSON.stringify(news), { expirationTtl: NEWS_TTL });
+  return news;
 }
 
 // ---- 긍정/부정 뉴스 발생수 로그 ----
@@ -1600,8 +1677,10 @@ async function fetchAnchorPriceForStats(env, coinId, pubDateMs) {
 }
 
 async function computeNewsStatPoint(env) {
-  const newsRaw = await env.DATA.get('news:v6');
-  const items = newsRaw ? (JSON.parse(newsRaw).items || []) : [];
+  const news = JSON.parse(await env.DATA.get(NEWS_KEY));
+  // 통계는 예전 20분 만료 때처럼 오래된 기사를 다시 세지 않음.
+  if (!news || (news.updatedAt && Date.now() - news.updatedAt >= NEWS_FRESH_MS)) return null;
+  const items = news.items || [];
   if (!items.length) return null;
 
   const marketsKeyParam = env.COINGECKO_API_KEY ? '&x_cg_demo_api_key=' + env.COINGECKO_API_KEY : '';
@@ -1662,7 +1741,7 @@ async function handleNewsStats(url, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/comments') {
@@ -1684,7 +1763,7 @@ export default {
     }
 
     if (url.pathname === '/api/news') {
-      if (request.method === 'GET') return handleNews(env);
+      if (request.method === 'GET') return handleNews(env, ctx);
       return new Response('Method not allowed', { status: 405 });
     }
 
