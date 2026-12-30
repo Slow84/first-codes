@@ -1613,7 +1613,9 @@ async function loadNews(env, background) {
   }));
 
   const news = { items: items, updatedAt: Date.now() };
-  await env.DATA.put(NEWS_KEY, JSON.stringify(news), { expirationTtl: NEWS_TTL });
+  // 저장에 실패해도 이미 받아온 뉴스는 보여줌
+  try { await env.DATA.put(NEWS_KEY, JSON.stringify(news), { expirationTtl: NEWS_TTL }); }
+  catch (e) { console.warn('news-save failed', e && e.message); }
   return news;
 }
 
