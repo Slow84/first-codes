@@ -1,4 +1,4 @@
-# SLOWORLD 배포 + 자동 검증 스크립트
+﻿# SLOWORLD 배포 + 자동 검증 스크립트
 # 사용법 (PowerShell, 프로젝트 폴더에서):  .\deploy.ps1
 # 하는 일: 1) 변경사항 확인 2) wrangler deploy 3) 실제 사이트 응답 검증(상태코드 + <title> + 본문)
 $ErrorActionPreference = 'Stop'
@@ -19,6 +19,9 @@ $paths = @(
   '/assets/nav.js', '/assets/style.css', '/assets/ai.css', '/assets/hero-stars.js'
 )
 Start-Sleep -Seconds 3   # 전 세계 서버에 퍼지는 시간을 잠깐 기다림
+# 한글의 UTF-8 바이트(EA~ED + 연속 바이트 2개)를 Latin-1 또는 Windows-1252로 잘못 읽은 경우
+$continuation = '[\u0080-\u00BF\u0152\u0153\u0160\u0161\u0178\u017D\u017E\u0192\u02C6\u02DC\u2013-\u2014\u2018-\u201A\u201C-\u201E\u2020-\u2022\u2026\u2030\u2039\u203A\u20AC\u2122]'
+$mojibake = "[\u00EA-\u00ED]${continuation}{2}|\u00EB\u00EB\u00A4\u00EC|\uFFFD"
 $fail = 0
 foreach ($p in $paths) {
   try {
@@ -27,8 +30,10 @@ foreach ($p in $paths) {
     $problems = @()
     if ($r.StatusCode -ne 200) { $problems += "상태코드 $($r.StatusCode)" }
     if ($p -like '*.html' -or $p.EndsWith('/') -or $p -eq '/') {
+      # charset이 없으면 PowerShell 5.1의 Content가 정상 한글도 깨뜨린다.
+      $body = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())
       if ($body -notmatch '<title>\s*[^<\s][^<]*</title>') { $problems += '<title> 비어있음/없음' }
-      if ($body -match 'ë.{0,2}¤|ì.{0,2}¸|ê.{0,2}°') { $problems += '글자 깨짐(mojibake) 의심' }
+      if ($body -cmatch $mojibake) { $problems += '글자 깨짐(mojibake) 의심' }
     }
     if ($body.Length -lt 20) { $problems += '본문이 거의 비어있음' }
     if ($problems.Count) { $fail++; Write-Host "[X] $p -> $($problems -join ', ')" -ForegroundColor Red }
