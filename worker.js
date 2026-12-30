@@ -730,8 +730,9 @@ const KAPT_BASIS_URL = 'https://apis.data.go.kr/1613000/AptBasisInfoServiceV5/ge
 // 지오코딩(막힘)이나 K-APT 목록 재매칭 없이, 세대수랑 똑같은 kaptCode로
 // 이 엔드포인트만 하나 더 부르면 역세권/초품아/상권이 한 번에 해결됨.
 const KAPT_DETAIL_URL = 'https://apis.data.go.kr/1613000/AptBasisInfoServiceV5/getAphusDtlInfoV5';
-const KAPT_REGION_PREFIX = 're-kapt-region:';
-const KAPT_REGION_REFRESHED_AT_KEY = 're-kapt-region-refreshed-at';
+// v2: 동 이름(단지를 같은 동 안에서만 찾기 위해)과 시군구 이름을 함께 저장(2026-12-30).
+const KAPT_REGION_PREFIX = 're-kapt-region2:'; // { place: '서울특별시 마포구', list: [[단지명, 단지코드, 동], ...] }
+const KAPT_REGION_REFRESHED_AT_KEY = 're-kapt-region2-refreshed-at';
 // 2026-12-21 발견한 사고: 위 지역별 단지 목록은 60일 TTL로 저장되는데, 예전엔
 // /api/real-estate-apt-list-refresh를 관리자가 수동으로 한 번 호출해야만 채워지고
 // 그 뒤로는 자동 갱신이 전혀 없었음 — 60일 안에 아무도 다시 호출하지 않으면 조용히
@@ -751,27 +752,37 @@ const KAPT_REGION_REFRESH_MAX_AGE_MS = 45 * 24 * 60 * 60 * 1000;
 async function refreshKaptRegionList(env) {
   if (!env.MOLIT_API_KEY) return { ok: false, error: '서비스키가 설정되지 않았어요.' };
   const molitKey = env.MOLIT_API_KEY.indexOf('%') !== -1 ? decodeURIComponent(env.MOLIT_API_KEY) : env.MOLIT_API_KEY;
-  const byRegion = {}; // lawdCd(5자리) -> [[kaptName, kaptCode], ...]
+  const byRegion = {}; // lawdCd(5자리) -> { place, list }
   let page = 1;
   let total = Infinity;
   let fetched = 0;
   try {
     while (fetched < total && page <= 30) { // 안전장치: 30페이지(3만건) 넘으면 중단
       const params = new URLSearchParams({ serviceKey: molitKey, numOfRows: '1000', pageNo: String(page) });
-      const r = await fetch(KAPT_LIST_URL + '?' + params.toString());
-      const data = await r.json();
-      const items = data.response && data.response.body && data.response.body.items;
-      if (!items || !items.length) break;
-      total = data.response.body.totalCount || items.length;
+      // 정부 서버가 잠깐씩 오류를 주므로 쪽마다 5번까지 다시 묻는다. 그래도 못 받으면
+      // 일부만 담긴 목록으로 덮어쓰지 않고 전체를 실패로 끝낸다(다음 cron이 다시 함).
+      let body = null;
+      for (let attempt = 0; attempt < 5 && !body; attempt++) {
+        if (attempt) await new Promise(function (resolve) { setTimeout(resolve, 2000); });
+        try {
+          const data = await (await fetch(KAPT_LIST_URL + '?' + params.toString(), { signal: AbortSignal.timeout(20000) })).json();
+          const b = data.response && data.response.body;
+          if (b && b.items && b.items.length && b.totalCount) body = b;
+        } catch (e) { /* 오류 응답 — 다시 물어봄 */ }
+      }
+      if (!body) throw new Error('kapt list page ' + page);
+      const items = body.items;
+      total = body.totalCount;
       items.forEach(function (it) {
         if (!it.bjdCode || !it.kaptCode || !it.kaptName) return;
         const lawdCd = it.bjdCode.slice(0, 5);
-        if (!byRegion[lawdCd]) byRegion[lawdCd] = [];
-        byRegion[lawdCd].push([it.kaptName, it.kaptCode]);
+        if (!byRegion[lawdCd]) byRegion[lawdCd] = { place: [it.as1, it.as2].filter(Boolean).join(' '), list: [] };
+        byRegion[lawdCd].list.push([it.kaptName, it.kaptCode, [it.as3, it.as4].filter(Boolean).join(' ')]);
       });
       fetched += items.length;
       page++;
     }
+    if (fetched < total) throw new Error('kapt list short');
     const regionCodes = Object.keys(byRegion);
     await Promise.all(regionCodes.map(function (code) {
       return env.DATA.put(KAPT_REGION_PREFIX + code, JSON.stringify(byRegion[code]), { expirationTtl: 60 * 60 * 24 * 60 }); // 60일 — 새 단지가 자주 생기는 데이터는 아님
@@ -798,25 +809,136 @@ async function handleRealEstateAptListRefresh(request, env) {
 async function maybeAutoRefreshKaptRegionList(env) {
   const raw = await env.DATA.get(KAPT_REGION_REFRESHED_AT_KEY);
   const last = raw ? parseInt(raw, 10) : 0;
-  if (Date.now() - last < KAPT_REGION_REFRESH_MAX_AGE_MS) return;
-  await refreshKaptRegionList(env);
+  if (Date.now() - last < KAPT_REGION_REFRESH_MAX_AGE_MS) return false;
+  return (await refreshKaptRegionList(env)).ok; // 실패하면 있던 목록으로 미리 받기를 계속함
+}
+
+// 단지 정보 미리 받아 두기(2026-12-30). 처음 찾는 단지를 검색 중에 물으면 6~40초가 걸려서,
+// 매시간 cron이 조금씩 받아 KV에 채워 둔다. 지역별 장부(KAPT_BOOK_PREFIX)에 단지마다
+// 지번(j)·사용승인 연도(y)·받은 시각(t)을 적고, 검색은 이 지번으로 거래와 단지를 잇는다.
+// - 장부는 이 cron만 쓴다. 실패한 단지는 횟수(f)와 시각(r)을 적어 뒤로 미루고,
+//   3번 넘게 실패하면 하루 쉰다(늘 실패하는 단지가 뒤 지역을 막지 않게).
+// - 45일이 지나면 다시 받아서 60일 저장 기한 전에 스스로 새로워진다.
+// - 기본정보+상세정보는 합쳐서 5,000번 한도(응답 머리글 x-ratelimit-*로 확인). 남은 횟수가
+//   KAPT_WARM_RESERVE 밑이면 멈춰서 실제 검색 몫을 남긴다.
+// - 한 번에 4단지×2호출=8개만 보낸다. 검색(16개)과 겹쳐도 40개 잠금에 닿지 않게 하기 위해서.
+const KAPT_BOOK_PREFIX = 're-kapt-book1:'; // { 단지코드: { j, y, t } 또는 { f, r } }
+// 값이 깨져 있으면 빈 장부로 본다 — 검색이 멈추지 않고 cron이 다시 채운다.
+function parseKaptBook(raw) {
+  try { return JSON.parse(raw) || {}; } catch (e) { return {}; }
+}
+const KAPT_WARM_PER_RUN = 100;
+const KAPT_WARM_RESERVE = 1500;
+// 정부 서버가 몇 초~몇 분씩 통째로 멈추는 일이 잦아서(2026-12-30 측정), 멈추면 20초마다
+// 한 단지만 물어보며 기다리고, 25번(약 8분) 연달아 실패하면 다음 시간으로 넘긴다.
+const KAPT_WARM_STRIKES = 25;
+const KAPT_WARM_MAX_MS = 10 * 60 * 1000; // cron은 15분이면 강제로 끊기므로 그 전에 스스로 멈춤
+// 화면(real-estate/upgrade.html)에 있는 지역만, 이 순서로. 12는 전남광주통합특별시 중 옛 광주 5개 구.
+const KAPT_WARM_ORDER = ['11', '41', '28', '26', '27', '30', '31', '36', '122', '123'];
+async function warmKaptInfo(env, startedAt) { // startedAt: cron이 시작된 시각(목록 받기에 쓴 시간도 셈)
+  if (!env.MOLIT_API_KEY) return;
+  const molitKey = env.MOLIT_API_KEY.indexOf('%') !== -1 ? decodeURIComponent(env.MOLIT_API_KEY) : env.MOLIT_API_KEY;
+  const wait = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
+  const quota = { left: Infinity };
+  let budget = KAPT_WARM_PER_RUN;
+  let strikes = 0; // 묶음 전체가 연달아 실패한 횟수
+  let done = 0;
+  const mustStop = function () {
+    return budget <= 0 || strikes >= KAPT_WARM_STRIKES || quota.left <= KAPT_WARM_RESERVE
+      || Date.now() - startedAt > KAPT_WARM_MAX_MS;
+  };
+  for (const prefix of KAPT_WARM_ORDER) {
+    const names = (await env.DATA.list({ prefix: KAPT_REGION_PREFIX + prefix })).keys;
+    if (!names.length) continue;
+    // KV는 한 번 실행에 1,000번까지라 지역마다 따로 읽지 않고 묶어 읽음(키 100개까지)
+    const bookKeyOf = function (name) { return KAPT_BOOK_PREFIX + name.slice(KAPT_REGION_PREFIX.length); };
+    const saved = new Map();
+    for (let i = 0; i < names.length; i += 50) {
+      const keys = names.slice(i, i + 50).flatMap(function (k) { return [k.name, bookKeyOf(k.name)]; });
+      (await env.DATA.get(keys)).forEach(function (value, key) { saved.set(key, value); });
+    }
+    for (const { name } of names) {
+      const bookKey = bookKeyOf(name);
+      const regionRaw = saved.get(name), bookRaw = saved.get(bookKey);
+      if (!regionRaw) continue;
+      const old = parseKaptBook(bookRaw);
+      const list = JSON.parse(regionRaw).list;
+      const book = {}; // 목록에서 사라진 단지는 옮겨 적지 않음
+      list.forEach(function (row) { if (old[row[1]]) book[row[1]] = old[row[1]]; });
+      const pending = list.filter(function (row) {
+        const e = book[row[1]];
+        if (e && e.f >= 3 && Date.now() - e.r < 24 * 60 * 60 * 1000) return false;
+        return !e || !e.t || Date.now() - e.t > KAPT_REGION_REFRESH_MAX_AGE_MS;
+      }).sort(function (a, b) { return ((book[a[1]] || {}).f || 0) - ((book[b[1]] || {}).f || 0); });
+      const saveBook = function () {
+        return saveAptCache(env, bookKey, JSON.stringify(book), { expirationTtl: 60 * 60 * 24 * 60 });
+      };
+      let unsaved = 0;
+      for (let i = 0; i < pending.length && !mustStop();) {
+        const batch = pending.slice(i, i + Math.min(strikes ? 1 : 4, budget));
+        i += batch.length;
+        budget -= batch.length;
+        const oks = await Promise.all(batch.map(async function (row) {
+          const code = row[1];
+          const [basis, detail] = await Promise.all([
+            fetchKaptBasis(env, molitKey, code, quota), fetchKaptDetail(env, molitKey, code, quota)
+          ]);
+          const prev = book[code] || {};
+          if (basis === KAPT_FAILED || detail === KAPT_FAILED) {
+            book[code] = Object.assign({}, prev, { f: (prev.f || 0) + 1, r: Date.now() });
+            return false;
+          }
+          book[code] = { j: basis ? lotFromKaptAddr(basis.lot, row[2]) : null, y: basis ? basis.year : null, t: Date.now() };
+          if (basis && basis.addr) await fetchKakaoDistance(env, code, basis.addr, molitKey);
+          return true;
+        }));
+        if (++unsaved >= 5) { await saveBook(); unsaved = 0; } // 도중에 끊겨도 기록이 남게
+        const good = oks.filter(Boolean).length;
+        done += good;
+        strikes = good ? 0 : strikes + 1;
+        await wait(good ? 1000 : 20000); // 통째로 실패하면 정부 서버가 멈춘 것으로 보고 길게 쉼
+      }
+      if (unsaved) await saveBook();
+      if (mustStop()) {
+        console.log('kapt-warm ' + done + ' left=' + quota.left + ' strikes=' + strikes + ' at ' + bookKey);
+        return;
+      }
+    }
+  }
+}
+
+// "서울특별시 마포구 아현동 738- 마포트라팰리스2" + "아현동" -> "738". 없으면 null.
+function lotFromKaptAddr(addr, dong) {
+  const mark = ' ' + dong + ' ';
+  const at = dong ? (addr || '').indexOf(mark) : -1;
+  if (at === -1) return null;
+  const m = addr.slice(at + mark.length).match(/^(산)?\s*(\d+)(?:-(\d*))?(?=\s|$)/);
+  return m ? normalizeLot((m[1] || '') + m[2] + (m[3] ? '-' + m[3] : '')) : null;
+}
+// 거래와 단지의 지번 표기를 맞춤: "0466-0" -> "466". 지번이 아니면 null.
+function normalizeLot(lot) {
+  const m = (lot || '').replace(/\s+/g, '').match(/^(산?)0*(\d+)(?:-0*(\d*))?$/);
+  return m && m[2] !== '0' ? m[1] + m[2] + (m[3] ? '-' + m[3] : '') : null;
 }
 
 // data.go.kr 단지 정보 한 건 조회. "정말 데이터 없음"은 { item: null }, 일시적 실패
 // (정부 서버 내부 오류, 초당 요청 제한 등)는 { failed: true }로 구분해서 돌려줌 — 예전엔 둘 다 null이라
 // 호출한 쪽이 다시 물어봐야 하는지 알 수 없었음(2026-12-29). 실패 이유는 로그로 남겨
 // `wrangler tail`로 볼 수 있음. 주소에 서비스키가 들어있으니 주소는 로그에 남기지 않음.
-const APT_BASIS_PREFIX = 're-kapt-basis3:';
+const APT_BASIS_PREFIX = 're-kapt-basis4:'; // v4: 지번(lot)·지은 해(year) 추가
 const APT_DETAIL_PREFIX = 're-kapt-detail4:';
-const APT_DIST_PREFIX = 're-kakao-dist8:';
+const APT_DIST_PREFIX = 're-kakao-dist9:'; // v9: 일부만 받은 결과와 동 한가운데 좌표가 길게 저장된 값을 버림
 const KAPT_FAILED = Symbol('kapt-failed');
-async function fetchKaptItem(url, molitKey, kaptCode, label) {
+// quota를 넘기면 응답 머리글의 남은 호출 횟수를 적어 준다.
+async function fetchKaptItem(url, molitKey, kaptCode, label, quota) {
   let status = 0;
   let text = '';
   try {
     const params = new URLSearchParams({ serviceKey: molitKey, kaptCode: kaptCode });
-    const r = await fetch(url + '?' + params.toString());
+    const r = await fetch(url + '?' + params.toString(), { signal: AbortSignal.timeout(15000) });
     status = r.status;
+    const left = parseInt(r.headers.get('x-ratelimit-remaining'), 10);
+    if (quota && !isNaN(left)) quota.left = Math.min(quota.left, left);
     text = await r.text();
     const data = JSON.parse(text);
     const resultCode = data.response && data.response.header && data.response.header.resultCode;
@@ -831,7 +953,8 @@ async function fetchKaptItem(url, molitKey, kaptCode, label) {
 // 단지코드로 세대수 + 도로명주소 조회 — kaptCode별로 오래 캐시(둘 다 거의
 // 안 바뀜). 주소는 카카오 지오코딩(주소->좌표 변환)에 재사용하려고 같이 받아둠
 // (같은 호출에 이미 들어있는 값이라 이것 때문에 별도 호출을 늘릴 필요 없음).
-async function fetchKaptBasis(env, molitKey, kaptCode) {
+// quota를 넘기면(미리 받기) 저장된 값을 쓰지 않고 새로 받는다.
+async function fetchKaptBasis(env, molitKey, kaptCode, quota) {
   // v2: 주소(addr) 필드 추가로 캐시 모양이 바뀌어서 예전 캐시(re-kapt-basis:,
   // 숫자 하나만 저장돼 있음)를 그대로 읽으면 주소가 없는 채로 나옴 -> 키 변경.
   // v3: 일시적 오류를 60일 "데이터 없음"으로 잘못 캐시하던 버그를 고치면서,
@@ -839,14 +962,16 @@ async function fetchKaptBasis(env, molitKey, kaptCode) {
   // 전부 새로 받아오게 함(2026-09-01, "역삼푸르지오" 사례로 발견).
   // 일시적 실패는 캐시하지 않고 KAPT_FAILED를 돌려줘서 호출한 쪽이 다시 시도하게 함.
   const cacheKey = APT_BASIS_PREFIX + kaptCode;
-  const cached = await env.DATA.get(cacheKey);
+  const cached = quota ? null : await env.DATA.get(cacheKey);
   if (cached) return cached === 'null' ? null : JSON.parse(cached);
-  const res = await fetchKaptItem(KAPT_BASIS_URL, molitKey, kaptCode, 'basis');
+  const res = await fetchKaptItem(KAPT_BASIS_URL, molitKey, kaptCode, 'basis', quota);
   if (res.failed) return KAPT_FAILED;
   const item = res.item;
   const result = item ? {
     households: item.kaptdaCnt ? parseInt(item.kaptdaCnt, 10) : null,
-    addr: item.doroJuso || item.kaptAddr || null
+    addr: item.doroJuso || item.kaptAddr || null,
+    lot: item.kaptAddr || null, // 법정동+지번이 든 주소 — 거래와 잇는 데 씀
+    year: parseInt(String(item.kaptUsedate || '').slice(0, 4), 10) || null
   } : null;
   await saveAptCache(env, cacheKey, result ? JSON.stringify(result) : 'null', { expirationTtl: 60 * 60 * 24 * 60 });
   return result;
@@ -854,7 +979,7 @@ async function fetchKaptBasis(env, molitKey, kaptCode) {
 
 // 단지코드로 지하철역·도보시간·인근 학교·편의시설 조회 — 이것도 거의 안
 // 바뀌는 값이라 오래 캐시.
-async function fetchKaptDetail(env, molitKey, kaptCode) {
+async function fetchKaptDetail(env, molitKey, kaptCode, quota) {
   // v2: 버스 도보시간/주차대수/복지시설 필드 추가로 캐시 모양이 바뀌어서
   // 예전 캐시(re-kapt-detail:)를 그대로 읽으면 새 필드가 없는 채로 60일간
   // 나올 수 있음 -> 캐시 키 자체를 바꿔서 새로 받아오게 함.
@@ -862,9 +987,9 @@ async function fetchKaptDetail(env, molitKey, kaptCode) {
   // v4: 일시적 오류를 60일 "데이터 없음"으로 잘못 캐시하던 버그 수정으로 키 변경
   // (2026-09-01, "역삼푸르지오"가 이렇게 60일간 갇혀있던 걸 발견).
   const cacheKey = APT_DETAIL_PREFIX + kaptCode;
-  const cached = await env.DATA.get(cacheKey);
+  const cached = quota ? null : await env.DATA.get(cacheKey);
   if (cached) return cached === 'null' ? null : JSON.parse(cached);
-  const res = await fetchKaptItem(KAPT_DETAIL_URL, molitKey, kaptCode, 'detail');
+  const res = await fetchKaptItem(KAPT_DETAIL_URL, molitKey, kaptCode, 'detail', quota);
   if (res.failed) return KAPT_FAILED;
   const item = res.item;
   const detail = item ? {
@@ -917,11 +1042,22 @@ async function fetchKakaoDistance(env, kaptCode, addr, molitKey) {
   const cached = await env.DATA.get(cacheKey);
   if (cached !== null) return cached === 'null' ? null : JSON.parse(cached);
   if (!addr || !env.KAKAO_API_KEY) return null;
+  // 호출 실패(한도 초과 포함)는 undefined를 돌려주고 저장하지 않는다. 주변 일부만 실패하면
+  // 받은 것만 하루 저장한다 — 빈칸이 180일 동안 굳지 않게(2026-12-30).
+  let partial = false;
+  async function getJson(url, options) {
+    try {
+      const r = await fetch(url, Object.assign({ signal: AbortSignal.timeout(15000) }, options));
+      if (!r.ok) throw new Error('status ' + r.status);
+      return await r.json();
+    } catch (e) { partial = true; return null; }
+  }
   try {
     const headers = { Authorization: 'KakaoAK ' + env.KAKAO_API_KEY };
-    const geoRes = await fetch(KAKAO_ADDRESS_URL + '?' + new URLSearchParams({ query: addr }), { headers });
-    const geoData = await geoRes.json();
-    const geoDoc = geoData.documents && geoData.documents[0];
+    const geoData = await getJson(KAKAO_ADDRESS_URL + '?' + new URLSearchParams({ query: addr }), { headers });
+    if (!geoData || !geoData.documents) return undefined;
+    // 'REGION'은 번지 없이 동 한가운데를 찍은 것이라 거리가 틀리므로 쓰지 않음
+    const geoDoc = geoData.documents.find(function (d) { return d.address_type !== 'REGION'; });
     if (!geoDoc) {
       // 주소를 못 찾은 경우 — K-APT 주소 표기가 특이해서일 수 있으니, 계속
       // 재시도하느라 매번 지오코딩 호출을 낭비하지 않게 30일만 짧게 캐시.
@@ -936,29 +1072,29 @@ async function fetchKakaoDistance(env, kaptCode, addr, molitKey) {
       // size:5 — HP8(병원) 카테고리에 동물병원(수의과)도 같이 섞여 나오는 걸
       // 실제로 확인해서(예: "동판교동물병원"이 사람 병원보다 더 가깝게 나옴),
       // 1개만 받으면 걸러낼 여유가 없어 5개 받아서 아래에서 골라냄.
-      fetch(KAKAO_CATEGORY_URL + '?' + nearestParams({ category_group_code: 'HP8', size: '5' }), { headers }).then(function (r) { return r.json(); }).catch(function () { return null; }),
-      fetch(KAKAO_CATEGORY_URL + '?' + nearestParams({ category_group_code: 'PO3', size: '5' }), { headers }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      getJson(KAKAO_CATEGORY_URL + '?' + nearestParams({ category_group_code: 'HP8', size: '5' }), { headers }),
+      getJson(KAKAO_CATEGORY_URL + '?' + nearestParams({ category_group_code: 'PO3', size: '5' }), { headers }),
       // 공원은 카카오 카테고리 코드에 없어서 키워드 검색으로 대체 — "공원"으로
       // 검색하면 공원 안의 화장실/주차장까지 같이 섞여 나오는 걸 실제로 확인해서
       // (예: "율동공원 개방화장실"이 실제 공원보다 더 가깝게 나옴), category_name에
       // "공원"이 들어간 것만 골라내야 함. size:10으로 여유있게 받아서 그중 첫
       // 번째 진짜 공원을 찾음.
-      fetch(KAKAO_KEYWORD_URL + '?' + nearestParams({ query: '공원', size: '10' }), { headers }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      getJson(KAKAO_KEYWORD_URL + '?' + nearestParams({ query: '공원', size: '10' }), { headers }),
       // SC4(학교)는 초/중/고가 다 섞여 나옴(실제 확인함) — 초/중/고 각각
       // 가장 가까운 곳을 따로 찾아야 해서 size를 15로 넉넉히 받음(반경 2km
       // 안에서 실제로 15개면 세 단계 다 나오는 걸 확인함).
-      fetch(KAKAO_CATEGORY_URL + '?' + nearestParams({ category_group_code: 'SC4', size: '15' }), { headers }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      getJson(KAKAO_CATEGORY_URL + '?' + nearestParams({ category_group_code: 'SC4', size: '15' }), { headers }),
       // MT1(대형마트) — 실제로 홈플러스익스프레스/GS더프레시 같은 진짜 근처
       // 대형 슈퍼/마트가 나오는데(확인함), size:1로만 받으면 그게 하필 폐업한
       // 곳이어도 걸러낼 수가 없어서(아래 isOpen 참고) 5개 받아서 그중 골라냄.
-      fetch(KAKAO_CATEGORY_URL + '?' + nearestParams({ category_group_code: 'MT1', size: '5', radius: '3000' }), { headers }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      getJson(KAKAO_CATEGORY_URL + '?' + nearestParams({ category_group_code: 'MT1', size: '5', radius: '3000' }), { headers }),
       // SW8(지하철역)은 병원/학교보다 훨씬 드문드문 있어서 2000m 반경으론
       // 자주 0건이 나옴(실제 확인함) — 5000m로 넓혀서 검색.
-      fetch(KAKAO_CATEGORY_URL + '?' + nearestParams({ category_group_code: 'SW8', size: '1', radius: '5000' }), { headers }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      getJson(KAKAO_CATEGORY_URL + '?' + nearestParams({ category_group_code: 'SW8', size: '1', radius: '5000' }), { headers }),
       // 버스정류장은 카카오 로컬 API에 데이터 자체가 없어서(확인함) TAGO
       // (국토교통부 국가대중교통정보센터) API로 대체 — MOLIT_API_KEY가 없으면
       // 건너뜀(그래도 다른 항목은 정상 계산됨).
-      molitKey ? fetch(TAGO_BUS_STOP_URL + '?' + new URLSearchParams({ serviceKey: molitKey, gpsLati: y, gpsLong: x, _type: 'json', numOfRows: '5' })).then(function (r) { return r.json(); }).catch(function () { return null; }) : Promise.resolve(null)
+      molitKey ? getJson(TAGO_BUS_STOP_URL + '?' + new URLSearchParams({ serviceKey: molitKey, gpsLati: y, gpsLong: x, _type: 'json', numOfRows: '5' })) : Promise.resolve(null)
     ]);
     // 카카오는 폐업한 곳도 목록에서 안 지우고 이름 끝에 "(폐점)"만 붙여서
     // 그대로 내려줌 — 실제로 "홈플러스 분당오리점 (폐점)"이 대형마트 1등으로
@@ -1017,6 +1153,7 @@ async function fetchKakaoDistance(env, kaptCode, addr, molitKey) {
     // TAGO 정류소 API는 거리를 안 주고 좌표만 줘서(확인함) haversine으로 직접
     // 계산 — 응답이 항상 거리순 정렬이라는 보장이 없어서 받은 것 중 최솟값을 찾음.
     let bus = null;
+    if (molitKey && !(busRes && busRes.response && busRes.response.body)) partial = true; // 200 안에 오류가 온 경우
     const busItems = busRes && busRes.response && busRes.response.body && busRes.response.body.items && busRes.response.body.items.item;
     if (busItems) {
       const list = Array.isArray(busItems) ? busItems : [busItems];
@@ -1029,10 +1166,10 @@ async function fetchKakaoDistance(env, kaptCode, addr, molitKey) {
       bus = best;
     }
     const result = { hospital: hospital, gov: pickFirst(poRes), park: park, schools: schools, mart: pickFirst(martRes), subway: pickFirst(subwayRes), bus: bus };
-    await saveAptCache(env, cacheKey, JSON.stringify(result), { expirationTtl: 60 * 60 * 24 * 180 });
+    await saveAptCache(env, cacheKey, JSON.stringify(result), { expirationTtl: 60 * 60 * 24 * (partial ? 1 : 180) });
     return result;
   } catch (e) {
-    return null;
+    return undefined;
   }
 }
 
@@ -1097,7 +1234,8 @@ async function handleRealEstateSearch(url, env) {
   // 이미 re-search15로 캐시돼 있을 수 있어(6시간) 키 변경.
   // v17: 빈칸이 섞인 채 6시간 저장된 예전 결과를 버리려고 키 변경(2026-12-29).
   // v18: 지번까지 확인된 단지의 등록명 연결 추가.
-  const cacheKey = 're-search18:' + lawdCd + ':' + budget;
+  // v19: 같은 동 안에서 지번을 먼저 맞추는 방식으로 바꾸고, 목록에 없는 건물도 거리를 채움.
+  const cacheKey = 're-search19:' + lawdCd + ':' + budget;
   const { value: cached, metadata } = await env.DATA.getWithMetadata(cacheKey);
   const streaming = url.searchParams.get('stream') === '1';
   if (cached) {
@@ -1199,20 +1337,17 @@ async function loadAptSearch(url, env, lawdCd, budgetManwon, cacheKey, send) {
     // 거래 3회 + 최대 50개 단지마다 K-APT 6회(재시도 포함)와 주소·주변 검색 8회.
     const KAPT_LOOKUP_LIMIT = items.length;
     let incomplete = false; // 못 받은 값이 섞였는지 — 섞였으면 결과를 짧게만 저장함
-    const kaptListRaw = await env.DATA.get(KAPT_REGION_PREFIX + lawdCd);
+    const [kaptListRaw, bookRaw] = await Promise.all([
+      env.DATA.get(KAPT_REGION_PREFIX + lawdCd), env.DATA.get(KAPT_BOOK_PREFIX + lawdCd)
+    ]);
     if (!kaptListRaw) incomplete = true; // 단지 목록 자체가 아직 없음 — cron이 채우면 곧 반영되게
     if (kaptListRaw && env.MOLIT_API_KEY) {
-      const kaptList = JSON.parse(kaptListRaw); // [[kaptName, kaptCode], ...]
-      const kaptByName = {};
-      const kaptByNameNoSpace = {}; // 국토부 실거래가 이름과 K-APT 등록명 사이에 띄어쓰기 차이가 있는
-      // 경우가 많아서("래미안 개포 루체하임" vs "래미안개포루체하임") 공백 제거
-      // 버전으로도 한 번 더 매칭 시도함.
-      const kaptListNoSpace = []; // [[공백 제거된 K-APT 이름, kaptCode], ...] — findFuzzy가 씀
-      kaptList.forEach(function (pair) {
-        if (!(pair[0] in kaptByName)) kaptByName[pair[0]] = pair[1];
-        const noSpace = pair[0].replace(/\s+/g, '');
-        if (!(noSpace in kaptByNameNoSpace)) kaptByNameNoSpace[noSpace] = pair[1];
-        kaptListNoSpace.push([noSpace, pair[1]]);
+      const region = JSON.parse(kaptListRaw);
+      const book = parseKaptBook(bookRaw); // 지번 장부 — 아직 안 채워진 단지는 없음
+      const kaptByDong = {}; // 동 -> [{ code, name(공백 제거), lot, year }, ...]
+      region.list.forEach(function (row) {
+        const e = book[row[1]] || {};
+        (kaptByDong[row[2]] = kaptByDong[row[2]] || []).push({ code: row[1], name: row[0].replace(/\s+/g, ''), lot: e.j || null, year: e.y || null, checked: !!e.t, fails: e.f || 0 });
       });
       // 2026-08-30: 이름 매칭 실패율을 실제로 세어보니(분당구 표본) 50건 중
       // 35건이 매칭 실패였음 — 아래 세 가지 패턴이 원인이었음(전부 실제
@@ -1233,26 +1368,90 @@ async function loadAptSearch(url, env, lawdCd, budgetManwon, cacheKey, send) {
       // 이름이 너무 짧으면(1~2글자) 엉뚱한 곳과 우연히 겹칠 위험이 있어서
       // 3글자 이상일 때만 씀 — 그래도 오매칭 가능성이 완전히 0은 아님(기존
       // endsWith 방식도 같은 종류의 위험을 이미 안고 있던 것과 마찬가지).
-      function findFuzzy(name) {
-        // K-APT 이름 쪽 공백이 들쭉날쭉해서("양지마을 금호 1단지 아파트")
-        // kaptListNoSpace(공백 제거된 버전)를 기준으로 비교함 — 원본
-        // kaptList와 비교하면 우리 쪽 공백만 지운 이름은 못 맞음.
-        if (!name || name.length < 1) return null;
-        for (var i = 0; i < kaptListNoSpace.length; i++) {
-          const k = kaptListNoSpace[i][0];
-          if (k.endsWith(name) || k.endsWith(name + '아파트')) return kaptListNoSpace[i][1];
+      //
+      // 2026-12-30: 시군구 전체에서 이름만 보고 찾으니 280개 중 9개 이상이 다른 동의
+      // 비슷한 이름("도화동 삼성" -> "아현동 서서울삼성")에 붙었음. 그래서 같은 동의
+      // 단지만 넘겨받고, 맞는 후보가 정확히 1개일 때만 채택함(2개 이상이면 빈칸).
+      // how: 0 = 이름 전체가 같음, 1 = 등록명이 이 이름으로 끝남, 2 = 등록명 안에 들어 있음
+      // 거래와 차수·단지 번호가 다른 단지는 처음부터 뺌. 등록명이 "장미1차2차"처럼 여러 차수를 묶었으면
+      // "장미1차", "장미2차"로 풀어서도 봄(이름 전체가 같은 것은 아니므로 how는 1부터). 번호가 있는
+      // 이름으로 모두 찾아본 뒤에만 번호를 버린 이름으로 찾음 — "압구정현대(10차)"가 묶음 등록명
+      // "압구정현대(10,13,14차)"보다 "압구정현대"에 먼저 붙지 않게.
+      function findByName(rawName, allApts) {
+        const apts = allApts.filter(function (a) { return samePhase(a.name, rawName); });
+        const names = buildCandidates(rawName).map(function (c) { return c.replace(/\s+/g, ''); }).filter(Boolean);
+        const tests = [
+          function (k, n) { return k.replace(/아파트$/, '') === n.replace(/아파트$/, ''); },
+          function (k, n) { return hasName(k.replace(/아파트$/, ''), n.replace(/아파트$/, ''), true); },
+          function (k, n) { return n.length >= 3 && hasName(k, n, false); }
+        ];
+        const groups = [names.filter(function (n) { return /\d/.test(n); }), names.filter(function (n) { return !/\d/.test(n); })];
+        const phased = /\d(차|단지)/;
+        const numbered = /\([^)]*\d\s*(차|단지|\))/.test(rawName);
+        const noPhase = function (name) {
+          const p = phaseList(name);
+          return (p ? name.replace(p.text, '') : name).replace(/제?\d+(차|단지)/g, '').replace(/[()]|아파트$/g, '');
+        };
+        // 이름이 그대로 같은 곳이 없으면, 거래에 적힌 차수·단지 번호를 모두 갖추고 나머지 이름이 같은
+        // 단지를 먼저 봄("문수로아이파크(2차1단지)" - "문수로2차아이파크1단지").
+        const raw = rawName.replace(/\s+/g, '');
+        if (phased.test(raw) && !apts.some(function (a) { return tests[0](a.name, raw); })) {
+          const units = ['차', '단지'].filter(function (u) { return new RegExp('\\d' + u).test(raw); });
+          const hits = apts.filter(function (a) {
+            return units.every(function (u) { return new RegExp('\\d' + u).test(a.name); }) && noPhase(a.name) === noPhase(raw);
+          });
+          if (hits.length === 1) return { apt: hits[0], how: 1 };
         }
-        // "포함(contains)" 매칭은 이름이 짧을수록(특히 완전히 괄호를 지운
-        // 뒤의 이름, 예: "양지마을") 같은 계열의 서로 다른 단지 여러 개와
-        // 동시에 겹칠 수 있음 — 이럴 땐 "그중 아무거나 첫 번째"를 쓰면
-        // 실제로 다른 단지의 세대수/거리를 잘못 보여주는 게 더 나쁨. 그래서
-        // 겹치는 후보가 정확히 1개일 때만 채택하고, 2개 이상이면(어느 게
-        // 맞는지 알 수 없음) 차라리 매칭 안 된 것으로 남김(— 표시).
-        if (name.length >= 3) {
-          const hits = kaptListNoSpace.filter(function (pair) { return pair[0].indexOf(name) !== -1; });
-          if (hits.length === 1) return hits[0][1];
+        for (const group of groups) {
+          // 번호의 자리만 다른 단지("인왕산아이파크(2차)" - "인왕산2차아이파크")를 번호 없는
+          // "인왕산아이파크"보다 먼저 봄. 여러 곳이면 고르지 않음.
+          if (group === groups[1] && phased.test(raw)) {
+            for (let how = 0; how < tests.length; how++) {
+              for (const n of group) {
+                const hits = apts.filter(function (a) {
+                  return phased.test(a.name) && tests[how](noPhase(a.name), n);
+                });
+                if (hits.length) return hits.length === 1 ? { apt: hits[0], how: Math.max(how, 1) } : null;
+              }
+            }
+          }
+          for (const split of [false, true]) {
+            for (let how = 0; how < tests.length; how++) {
+              for (const n of group) {
+                const hits = apts.filter(function (a) {
+                  if (tests[how](a.name, n)) return true;
+                  if (!split) return false;
+                  const p = phaseList(a.name);
+                  return p && p.nums.some(function (x) { return tests[how](a.name.replace(p.text, x + p.unit), n); });
+                });
+                // 괄호 속 번호("푸르지오(2차)", "(2)")를 버리고 맞춘 것이면 지번까지 같아야 인정(how 2)
+                if (hits.length === 1) return { apt: hits[0], how: group === groups[1] && numbered ? 2 : split ? Math.max(how, 1) : how };
+              }
+            }
+          }
         }
         return null;
+      }
+      // k 안에(atEnd면 맨 끝에) n이 있는지. 번호의 일부만 같은 것("현대2" - "현대25차")은 아님.
+      function hasName(k, n, atEnd) {
+        for (let i = k.indexOf(n); n && i !== -1; i = k.indexOf(n, i + 1)) {
+          const end = i + n.length;
+          if (/^\d/.test(n) && /\d/.test(k.charAt(i - 1))) continue;
+          if (/\d$/.test(n) && /\d/.test(k.charAt(end))) continue;
+          if (!atEnd || end === k.length) return true;
+        }
+        return false;
+      }
+      // "1,2차", "1차2차", "16~19단지"처럼 묶어 적은 번호 -> { text, unit, nums }. "5차1단지"(5차의
+      // 1단지)와 "2-1단지", "10.02단지"는 묶음이 아님.
+      function phaseList(name) {
+        const m = name.match(/(?<![\d-])[1-9]\d*(?:(?:[,.·~]|(?:차|단지),?)[1-9]\d*)+(차|단지)/);
+        if (!m || (m[0].match(/차|단지/g)).some(function (u) { return u !== m[1]; })) return null;
+        const nums = m[0].match(/\d+/g).map(Number);
+        if (m[0].indexOf('~') !== -1 && nums.length === 2 && nums[1] - nums[0] < 30) {
+          for (let n = nums[0] + 1; n < nums[1]; n++) nums.push(n);
+        }
+        return { text: m[0], unit: m[1], nums: nums };
       }
       // 2026-08-30 추가: "양지마을(3단지)(금호)" -> K-APT엔 "수내양지마을금호3차"
       // 처럼, 국토부는 "단지번호"를 브랜드명보다 먼저 적지만 K-APT는 반대로
@@ -1265,7 +1464,7 @@ async function loadAptSearch(url, env, lawdCd, budgetManwon, cacheKey, send) {
           groups.push(inner.trim());
           return '';
         }).trim();
-        const candidates = [rawName, base];
+        const candidates = [rawName];
         if (groups.length) {
           candidates.push(base + groups.join(''));
           if (groups.length > 1) candidates.push(base + groups.slice().reverse().join(''));
@@ -1283,30 +1482,91 @@ async function loadAptSearch(url, env, lawdCd, budgetManwon, cacheKey, send) {
             candidates.push(base + nums + words);
           }
         }
+        candidates.push(base); // 괄호를 버린 이름은 맨 나중 — "벽산(2차)"가 "벽산"에 먼저 붙지 않게
         return candidates.filter(function (c, i, arr) { return c && arr.indexOf(c) === i; });
       }
+      // 이름으로 찾은 단지의 등록 지번이 거래 지번과 다르면 재건축처럼 지번이 바뀐 경우만
+      // 인정함: 이름 전체가 같거나, 이름 끝이 같고 지은 해도 1년 안. "대림"처럼 4글자가 안 되는
+      // 흔한 이름은 인정하지 않고, 괄호에 차수·단지 번호가 있으면("벽산블루밍(2단지)") 다른
+      // 차수일 수 있어 지은 해까지 봄. 등록 지번을 아직 모르면 통과.
+      function nameLinkOk(it, how, aptLot, aptYear) {
+        const lot = normalizeLot(it.jibun);
+        if (!lot || !aptLot || lot === aptLot) return true;
+        if (it.name.replace(/\([^)]*\)|\s+|아파트$/g, '').length < 4) return false;
+        if (how <= 1 && aptYear && Math.abs(aptYear - parseInt(it.buildYear, 10)) <= 1) return true;
+        return how === 0 && !/\([^)]*\d\s*(차|단지|\))/.test(it.name);
+      }
+      // "1차"와 "2차"처럼 둘 다 번호가 있는데 겹치는 번호가 없으면 false. 차수는 차수끼리, 단지는
+      // 단지끼리 견줌("2차1단지"와 "2차2단지"는 다름). 같은 종류가 없으면("3단지"와 "3차") 번호만 견줌.
+      function samePhase(a, b) {
+        const nums = function (raw) {
+          const name = raw.replace(/\s+/g, ''), list = phaseList(name), out = { 차: [], 단지: [] };
+          for (const m of name.matchAll(/(\d+)(차|단지)|제(\d+)(?!\d|차|단지)/g)) out[m[2] || '차'].push(parseInt(m[1] || m[3], 10));
+          if (list) out[list.unit] = out[list.unit].concat(list.nums);
+          return out;
+        };
+        const meet = function (p, q) { return p.some(function (n) { return q.indexOf(n) !== -1; }); };
+        const x = nums(a), y = nums(b);
+        const both = ['차', '단지'].filter(function (u) { return x[u].length && y[u].length; });
+        if (both.length) return both.every(function (u) { return meet(x[u], y[u]); });
+        const p = x.차.concat(x.단지), q = y.차.concat(y.단지);
+        return !p.length || !q.length || meet(p, q);
+      }
+      const area = (region.place || '').split(' ').map(function (w) { return w.replace(/(특별자치시|특별자치도|특별시|광역시|[시도군구])$/, ''); });
+      // "경기도 용인수지구"처럼 시와 구가 붙은 이름은 "용인", "수지"로도 나눔
+      const areaWords = area.concat(/도 /.test(region.place || '') ? area.slice(1).flatMap(function (w) {
+        return [w.slice(0, 2), w.slice(2), w.slice(2).replace(/[동서남북]$/, '')];
+      }) : []).filter(function (w) { return w.length >= 2; });
+      // 시·구·동 이름·번호·"아파트" 같은 흔한 말을 빼고도 두 글자 이상 겹치면 true("대흥동태영" - "마포태영제2")
+      function shareWord(a, b, dong) {
+        const strip = function (name) {
+          return [dong.replace(/\d*[동리가]$/, '')].concat(areaWords).reduce(function (t, w) { return w ? t.split(w).join(' ') : t; }, name).replace(/아파트|단지|마을|[^가-힣A-Za-z]/g, ' ');
+        };
+        const x = strip(a), y = strip(b);
+        for (let i = 0; i + 2 <= x.length; i++) {
+          const w = x.slice(i, i + 2);
+          if (w.indexOf(' ') === -1 && y.indexOf(w) !== -1) return true;
+        }
+        return false;
+      }
+      // { code, how } — how는 지번이 같지 않은데 이름으로 이었을 때만 있음(기본정보를 받은 뒤 확인)
       function findKaptCode(it) {
-        const rawName = it.name;
-        const alias = KAPT_ALIASES[[lawdCd, it.dong, it.jibun, rawName].join(' ')];
+        // 매매 거래이므로 따로 등록된 임대 단지는 뺌.
+        const apts = (kaptByDong[it.dong] || []).filter(function (a) {
+          return a.name.indexOf('임대') === -1 || it.name.indexOf('임대') !== -1;
+        });
+        // ① 동과 지번이 같은 단지.
+        const lot = normalizeLot(it.jibun);
+        const onLot = lot ? apts.filter(function (a) { return a.lot === lot; }) : [];
+        if (onLot.length === 1) {
+          // 한 지번에 두 단지인데 하나만 알고 있을 수 있음 — 같은 동에 지번을 모르는 단지(아직 못 받음,
+          // 주소에서 지번을 못 읽음)가 있으면 이름까지 보고 고르고, 이름으로 못 고르면 빈칸으로 둠.
+          // 지번을 모르는 단지는 받은 지번이 거래와 똑같을 때만 인정함(sameLot).
+          // 거래와 차수가 다른 단지는 이 거래일 리 없으므로 세지 않음.
+          const unknown = apts.filter(function (a) { return !a.lot && samePhase(a.name, it.name); });
+          const phaseOk = samePhase(onLot[0].name, it.name);
+          if (!unknown.length) return phaseOk ? { code: onLot[0].code } : null;
+          const hit = findByName(it.name, onLot.concat(unknown));
+          if (!hit) {
+            // 3번 넘게 실패했거나 지번을 못 읽는 단지는 기다려도 소용없으므로, 거래 이름과 겹치는 말이
+            // 없으면 무시함(같은 동 전체가 계속 비지 않게). 겹치면 그 단지일 수 있어 빈칸으로 둠.
+            const maybeOther = unknown.some(function (a) {
+              return (!a.checked && a.fails < 3) || shareWord(a.name, it.name, it.dong);
+            });
+            return maybeOther || !phaseOk ? null : { code: onLot[0].code };
+          }
+          return hit.apt === onLot[0] ? { code: hit.apt.code } : { code: hit.apt.code, how: hit.how, sameLot: true };
+        }
+        const alias = KAPT_ALIASES[[lawdCd, it.dong, it.jibun, it.name].join(' ')];
         if (alias) {
           // 등록명이 중복되거나 코드가 바뀌면 비워 둠. 비슷한 다른 단지로 넘어가지 않음.
-          const hits = kaptListNoSpace.filter(function (pair) {
-            return pair[0].replace(/아파트$/, '') === alias[0];
-          });
-          return hits.length === 1 && hits[0][1] === alias[1] ? alias[1] : null;
+          const same = apts.filter(function (a) { return a.name.replace(/아파트$/, '') === alias[0]; });
+          return same.length === 1 && same[0].code === alias[1] ? { code: alias[1] } : null;
         }
-        const candidates = buildCandidates(rawName);
-        for (var i = 0; i < candidates.length; i++) {
-          const c = candidates[i];
-          if (kaptByName[c]) return kaptByName[c];
-          const noSpace = c.replace(/\s+/g, '');
-          if (kaptByNameNoSpace[noSpace]) return kaptByNameNoSpace[noSpace];
-        }
-        for (var j = 0; j < candidates.length; j++) {
-          const found = findFuzzy(candidates[j].replace(/\s+/g, ''));
-          if (found) return found;
-        }
-        return null;
+        // ② 한 지번에 여러 단지면 그중에서, 아니면 같은 동에서 이름이 맞는 단지.
+        const hit = findByName(it.name, onLot.length ? onLot : apts);
+        return hit && nameLinkOk(it, hit.how, hit.apt.lot, hit.apt.year)
+          ? { code: hit.apt.code, how: lot && hit.apt.lot === lot ? undefined : hit.how } : null;
       }
       const molitKeyForKapt = env.MOLIT_API_KEY.indexOf('%') !== -1 ? decodeURIComponent(env.MOLIT_API_KEY) : env.MOLIT_API_KEY;
       // 2026-09-01: Cloudflare 쪽 요청 한도(Paid 플랜, 요청당 10,000개)는
@@ -1334,9 +1594,11 @@ async function loadAptSearch(url, env, lawdCd, budgetManwon, cacheKey, send) {
       }
       const matchedItems = [];
       items.slice(0, KAPT_LOOKUP_LIMIT).forEach(function (it) {
-        const kaptCode = findKaptCode(it);
-        if (!kaptCode) { it.households = null; it.kaptInfo = null; return; }
-        it._kaptCode = kaptCode;
+        const found = findKaptCode(it);
+        if (!found) { it.households = null; it.kaptInfo = null; return; }
+        it._kaptCode = found.code;
+        it._how = found.how;
+        it._sameLot = found.sameLot;
         matchedItems.push(it);
       });
       // 2026-09-01 튜닝: 격리된 상태로 직접 측정해본 결과 동시 16개는 안전,
@@ -1360,7 +1622,7 @@ async function loadAptSearch(url, env, lawdCd, budgetManwon, cacheKey, send) {
       function needsKapt(apt) {
         return apt.basis === undefined || apt.detail === undefined;
       }
-      // 최대 50개 단지 × 2개 키를 한 번에 읽는다. 저장된 'null'은 조회 완료다.
+      // 최대 50개 단지 × 2개 키(KV 한 번 읽기 한도 100개)를 한 번에 읽는다. 저장된 'null'은 조회 완료다.
       // 미조회 항목은 실제 호출 직전에도 기존 함수에서 다시 읽어, 기다리는 사이
       // 다른 검색이 채운 값을 재사용한다.
       async function readCached(list, fields) {
@@ -1394,19 +1656,48 @@ async function loadAptSearch(url, env, lawdCd, budgetManwon, cacheKey, send) {
         console.warn('kapt-incomplete ' + lawdCd + ' ' + stillPending + '/' + aptList.length);
       }
 
-      // 주소 조회 후 카카오 6회와 정부 버스정류장 조회 1회. 미조회 단지만 16개씩.
-      if (env.KAKAO_API_KEY) {
-        const candidates = aptList.filter(function (apt) { return apt.basis && apt.basis.addr; });
-        await readCached(candidates, { nearby: APT_DIST_PREFIX });
-        await runBatched(candidates, 16, apt => apt.nearby === undefined, async function (apt) {
-          apt.nearby = await fetchKakaoDistance(env, apt.code, apt.basis.addr, molitKeyForKapt);
-        });
-      }
+      // 지번 장부가 아직 안 채워진 지역도 방금 받은 기본정보의 지번으로 확인하고, 다르면 연결을 끊음.
+      // 등록 지번을 읽을 수 없으면 지번이 다른 것과 똑같이 깐깐하게 봄(이름 전체나 지은 해).
+      // 기본정보를 못 받아 확인할 수 없어도 끊음(결과를 5분만 저장하므로 곧 다시 확인함).
       matchedItems.forEach(function (it) {
+        const basis = apts[it._kaptCode].basis;
+        const aptLot = basis && basis.lot ? lotFromKaptAddr(basis.lot, it.dong) : null;
+        const linkOk = it._sameLot ? aptLot === normalizeLot(it.jibun)
+          : it._how === undefined || (!!basis && nameLinkOk(it, it._how, aptLot || '모름', basis.year));
+        if (!linkOk) it._kaptCode = null;
+        delete it._sameLot;
+        delete it._how;
+      });
+
+      // 주소 조회 후 카카오 6회와 정부 버스정류장 조회 1회. 미조회 단지만 16개씩.
+      // 단지 목록에 없는 건물(대부분 작은 건물)이나 기본정보를 못 받은 단지는 거래의 지번으로 찾음.
+      const places = {}; // 저장 키 -> { code, addr, nearby }
+      items.forEach(function (it) {
         const apt = apts[it._kaptCode];
+        const lot = normalizeLot(it.jibun);
+        const place = apt && apt.basis && apt.basis.addr ? { code: apt.code, addr: apt.basis.addr }
+          : lot && it.dong ? { code: lawdCd + ' ' + it.dong + ' ' + lot, addr: [region.place, it.dong, lot].join(' ') } : null;
+        if (!place) return;
+        it._place = place.code;
+        if (!places[place.code]) places[place.code] = place;
+      });
+      if (env.KAKAO_API_KEY) {
+        const placeList = Object.values(places);
+        await readCached(placeList, { nearby: APT_DIST_PREFIX });
+        await runBatched(placeList, 16, p => p.nearby === undefined, async function (p) {
+          p.nearby = await fetchKakaoDistance(env, p.code, p.addr, molitKeyForKapt);
+        });
+        if (placeList.some(p => p.nearby === undefined)) incomplete = true;
+      }
+      items.forEach(function (it) {
+        const place = places[it._place];
+        if (place && place.nearby !== undefined) it.nearby = place.nearby;
+        delete it._place;
+      });
+      matchedItems.forEach(function (it) {
+        const apt = apts[it._kaptCode] || {}; // 지번이 달라 연결을 끊은 줄은 빈칸
         it.households = apt.basis ? apt.basis.households : null;
         it.kaptInfo = apt.detail || null;
-        if (apt.nearby !== undefined) it.nearby = apt.nearby;
         delete it._kaptCode;
       });
     }
@@ -2081,10 +2372,14 @@ export default {
   // auto-refresh the K-APT 단지 목록 (위 maybeAutoRefreshKaptRegionList) before
   // its 60-day KV TTL expires — this used to be manual-only and silently
   // broke the real-estate search's enrichment columns once it expired.
+  // 그 뒤 warmKaptInfo가 단지 정보를 조금씩 미리 받아 둠.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(logNewsStatPoint(env));
     ctx.waitUntil(refreshBithumbHourlyData(env));
-    ctx.waitUntil(maybeAutoRefreshKaptRegionList(env));
+    const startedAt = Date.now();
+    ctx.waitUntil(maybeAutoRefreshKaptRegionList(env).then(function (refreshed) {
+      if (!refreshed) return warmKaptInfo(env, startedAt); // 목록을 새로 받은 시간에는 쉼(KV 한 번 실행 한도)
+    }));
     ctx.waitUntil(refreshNews(env, true)); // 방문자가 뜸해도 저장된 뉴스가 6시간 뒤 사라지지 않게
   }
 };
