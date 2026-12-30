@@ -20,6 +20,8 @@ $paths = @(
   '/economy/diversification.html', '/en/economy/diversification.html', '/economy/saving-vs-investing.html', '/en/economy/saving-vs-investing.html',
   '/economy/inflation.html', '/en/economy/inflation.html', '/economy/interest-rate.html', '/en/economy/interest-rate.html',
   '/economy/exchange-rate.html', '/en/economy/exchange-rate.html', '/economy/economic-indicators.html', '/en/economy/economic-indicators.html',
+  '/economy/retirement-planning.html', '/en/economy/retirement-planning.html',
+  '/economy/deposit-protection.html', '/en/economy/deposit-protection.html', '/economy/income-tax-basics.html', '/en/economy/income-tax-basics.html',
   '/', '/ko/', '/economy/', '/en/economy/', '/life/', '/crypto/', '/etc/', '/real-estate/', '/ai/', '/ai/tips.html', '/ai/programs.html', '/ai/weekly.html', '/life/cooking-game.html',
   '/privacy.html', '/inquiry.html', '/sitemap.html', '/ads.txt', '/robots.txt', '/sitemap.xml', '/favicon.ico', '/favicon.svg', '/apple-touch-icon.png', '/assets/og/home-ko.jpg', '/assets/og/home-en.jpg', '/assets/og/economy.jpg', '/assets/og/life.jpg', '/assets/og/crypto.jpg', '/assets/og/real-estate.jpg', '/assets/og/ai.jpg', '/assets/og/etc.jpg', '/assets/og/cooking.jpg',
   '/assets/nav.js', '/assets/style.css', '/assets/ai.css', '/assets/hero-stars.js'
