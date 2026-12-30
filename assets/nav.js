@@ -9,7 +9,7 @@
 
   // the homepage exists in English (/) and Korean (/ko/). remember which one
   // the visitor used last, so the logo and "home" links on inner pages lead back to it.
-  // inner pages are Korean, so the Korean homepage is the default there.
+  // Korean inner pages default to the Korean homepage.
   var isEnglish = document.documentElement.lang === 'en';
   var path = location.pathname.replace(/index(\.html)?$/, '');
   var isKoHome = path === '/ko/' || path === '/ko';
@@ -91,9 +91,9 @@
     });
   }
 
-  // every page except the English homepage is Korean, so it uses the `ko` labels
+  // Use the English overview where available.
   var MOBILE_LINKS = [
-    { href: '/economy/index.html', label: 'Economy', ko: '경제' },
+    { href: isEnglish ? '/en/economy/' : '/economy/index.html', label: 'Economy', ko: '경제' },
     { href: '/life/index.html', label: 'Life', ko: '생활' },
     { href: '/crypto/index.html', label: 'Crypto', ko: '코인' },
     { href: '/real-estate/index.html', label: 'Real Estate', ko: '부동산' },

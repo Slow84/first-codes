@@ -995,7 +995,8 @@ body:has(.hero-dark) .pagefoot { max-width: 1228px; }
   .home-row ul { margin: 0 0 0 34px; }
 }
 @media (max-width: 860px) {
-  body:has(.hero-dark) .nav-inner { gap: 10px; }
+  body:has(.hero-dark) .nav-inner,
+  .page-wrap .nav-inner:has(.lang-switch) { gap: 10px; }
   .lang-switch { margin-left: auto; }
   .lang-switch ~ .hamburger-toggle { margin-left: 0; }
 }
@@ -1006,7 +1007,8 @@ body:has(.hero-dark) .pagefoot { max-width: 1228px; }
   .home-row p { margin-left: 0; }
 }
 @media (max-width: 360px) {
-  body:has(.hero-dark) .nav-inner { gap: 6px; padding-left: 14px; padding-right: 14px; }
+  body:has(.hero-dark) .nav-inner,
+  .page-wrap .nav-inner:has(.lang-switch) { gap: 6px; padding-left: 14px; padding-right: 14px; }
   .lang-switch a { padding: 0 8px; }
 }
 
