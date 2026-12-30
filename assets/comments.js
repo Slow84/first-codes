@@ -10,7 +10,7 @@
     '댓글을 불러오지 못했어요.': 'Could not load comments.',
     '등록에 실패했어요.': 'Could not post your comment.', '네트워크 오류가 발생했어요.': 'Network error. Please try again.',
     '등록 중...': 'Posting...', '관리자 비밀번호를 입력하세요': 'Enter the admin password',
-    '이 댓글을 삭제할까요?': 'Delete this comment?', '비밀번호가 틀렸어요.': 'Wrong password.', '삭제에 실패했어요.': 'Could not delete the comment.',
+    '이 댓글을 삭제할까요? 되돌릴 수 없어요.': 'Delete this comment? This cannot be undone.', '비밀번호가 틀렸어요.': 'Wrong password.', '삭제에 실패했어요.': 'Could not delete the comment.',
     '익명': 'Anonymous', '닉네임': 'Nickname', '답글을 남겨주세요': 'Leave a reply', '답글 등록': 'Post reply', '이모지': 'Emoji',
     // messages sent by the server (worker.js)
     '잘못된 요청이에요.': 'Invalid request.', '내용을 입력해주세요.': 'Please write something first.',
@@ -25,7 +25,7 @@
   function escapeHtml(s) {
     var div = document.createElement('div');
     div.textContent = s == null ? '' : String(s);
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // 따옴표도 바꿔야 href="..." 안에 넣어도 안전함
   }
 
   function fmtTime(ts) {
@@ -141,7 +141,7 @@
     });
   }
 
-  // ---- delete (admin-only, soft delete server-side) ----
+  // ---- delete (admin-only, 서버에서 원문까지 지움) ----
   function handleDelete(commentEl) {
     var id = commentEl.getAttribute('data-comment-id');
     var key = getAdminKey();
@@ -149,7 +149,7 @@
       key = window.prompt(tr('관리자 비밀번호를 입력하세요'));
       if (!key) return;
     }
-    if (!window.confirm(tr('이 댓글을 삭제할까요?'))) return;
+    if (!window.confirm(tr('이 댓글을 삭제할까요? 되돌릴 수 없어요.'))) return;
 
     fetch(API, {
       method: 'DELETE',

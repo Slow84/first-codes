@@ -423,6 +423,7 @@
   function updateTotal() {
     var cash = parseFloat(document.getElementById('cashInput').value) || 0;
     var loan = parseFloat(document.getElementById('loanInput').value) || 0;
+    if (cash < 0 || loan < 0) { document.getElementById('totalBudget').textContent = '0 이상 입력해주세요.'; return; }
     document.getElementById('totalBudget').textContent = (cash + loan).toLocaleString(undefined, { maximumFractionDigits: 1 }) + '억원';
   }
   document.getElementById('cashInput').addEventListener('input', updateTotal);
@@ -588,8 +589,15 @@
     var shown = notable.slice(0, limit || 3);
     // 학교 칸(초/중/고)처럼 여러 개일 땐 쉼표로 한 줄에 몰아넣지 않고 하나씩
     // 줄바꿈해서 보여줌 — 가로로 늘어놓으면 표가 더 넓어져서 세로로 쌓음.
-    var html = shown.join('<br>');
+    var html = shown.map(escapeHtml).join('<br>');
     return notable.length > shown.length ? html + '<br>외 ' + (notable.length - shown.length) + '개' : html;
+  }
+
+  // 바깥 자료(국토부·K-APT·카카오)에서 받은 글자를 표에 넣기 전에 바꿈. <br>과 점수 배지는 우리가 만든 것이라 그대로 둠.
+  function escapeHtml(s) {
+    var div = document.createElement('div');
+    div.textContent = s == null ? '' : String(s);
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // 따옴표도 바꿔야 href="..." 안에 넣어도 안전함
   }
 
   function renderRow(it) {
@@ -606,20 +614,20 @@
     var hospitalText = '—';
     var parkText = '—';
     var welfareText = '—';
-    var parkingText = (it.kaptInfo && it.kaptInfo.parkingCount) ? it.kaptInfo.parkingCount + '대' : '—';
+    var parkingText = (it.kaptInfo && it.kaptInfo.parkingCount) ? escapeHtml(it.kaptInfo.parkingCount) + '대' : '—';
     if (it.kaptInfo) {
       if (it.kaptInfo.subwayStation) {
-        subwayText = (it.kaptInfo.subwayLine || '') + ' ' + it.kaptInfo.subwayStation + '역(' + (it.kaptInfo.subwayWalkTime || '?') + ')';
+        subwayText = escapeHtml((it.kaptInfo.subwayLine || '') + ' ' + it.kaptInfo.subwayStation + '역(' + (it.kaptInfo.subwayWalkTime || '?') + ')');
       }
       // busWalkTime 원본 값 자체에 이미 "이내"가 들어있음(예: "5~10분이내")
       // — 예전엔 여기서 '이내'를 한 번 더 붙여서 "5~10분이내이내"로 나왔음.
-      if (it.kaptInfo.busWalkTime) busText = it.kaptInfo.busWalkTime;
-      if (it.kaptInfo.schools) schoolText = shortSchoolText(it.kaptInfo.schools);
+      if (it.kaptInfo.busWalkTime) busText = escapeHtml(it.kaptInfo.busWalkTime);
+      if (it.kaptInfo.schools) schoolText = escapeHtml(shortSchoolText(it.kaptInfo.schools));
       if (it.kaptInfo.facilities) {
-        facilityText = shortFacilityText(it.kaptInfo.facilities);
-        govText = shortOne(it.kaptInfo.facilities, '관공서');
-        hospitalText = shortOne(it.kaptInfo.facilities, '병원');
-        parkText = shortOne(it.kaptInfo.facilities, '공원');
+        facilityText = escapeHtml(shortFacilityText(it.kaptInfo.facilities));
+        govText = escapeHtml(shortOne(it.kaptInfo.facilities, '관공서'));
+        hospitalText = escapeHtml(shortOne(it.kaptInfo.facilities, '병원'));
+        parkText = escapeHtml(shortOne(it.kaptInfo.facilities, '공원'));
       }
       if (it.kaptInfo.welfare) welfareText = shortAllText(it.kaptInfo.welfare, 2);
     }
@@ -627,7 +635,7 @@
     // 데이터엔 이름만 있고 거리가 아예 없어서, 실제 숫자는 이쪽에서만 나옴.
     // 아직 계산 전(첫 검색이거나 backlog 대기 중)이면 기존 이름만 그대로 둠.
     function withDist(entry, fallback) {
-      if (entry && entry.dist != null) return entry.name + ' (' + entry.dist + 'm)';
+      if (entry && entry.dist != null) return escapeHtml(entry.name + ' (' + entry.dist + 'm)');
       return fallback;
     }
     if (it.nearby) {
@@ -640,8 +648,8 @@
         schoolText = it.nearby.schools.map(function (s) {
           // 개교 예정 학교는 "학교이름 2028년 3월_설립예정(1578m)"처럼 날짜와
           // "설립예정"을 붙여서 지금 다니는 학교와 구분되게 표시함.
-          if (s.planned) return s.name + ' ' + s.planned + '_설립예정(' + s.dist + 'm)';
-          return s.name + ' (' + s.dist + 'm)';
+          if (s.planned) return escapeHtml(s.name + ' ' + s.planned + '_설립예정(' + s.dist + 'm)');
+          return escapeHtml(s.name + ' (' + s.dist + 'm)');
         }).join('<br>');
       }
       facilityText = withDist(it.nearby.mart, facilityText);
@@ -696,16 +704,16 @@
       if (b.school != null) schoolText += '<br><span style="font-size:10px; color:var(--text-muted);">초등 기준</span>' + catBadge(b.school);
     }
     return '<tr>' +
-      '<td style="text-align:left;"><strong>' + it.name + '</strong></td>' +
-      '<td>' + it.dong + '</td>' +
+      '<td style="text-align:left;"><strong>' + escapeHtml(it.name) + '</strong></td>' +
+      '<td>' + escapeHtml(it.dong) + '</td>' +
       '<td>' + fmtEok(it.dealAmount) + '</td>' +
       '<td>' + locCell + '</td>' +
-      '<td>' + (it.households ? it.households + '세대' : '—') + '</td>' +
+      '<td>' + (it.households ? escapeHtml(it.households) + '세대' : '—') + '</td>' +
       '<td>' + parkingText + '</td>' +
       '<td>' + it.area.toFixed(1) + '</td>' +
-      '<td>' + it.floor + '층</td>' +
-      '<td>' + it.buildYear + '</td>' +
-      '<td>' + it.dealDate + '</td>' +
+      '<td>' + escapeHtml(it.floor) + '층</td>' +
+      '<td>' + escapeHtml(it.buildYear) + '</td>' +
+      '<td>' + escapeHtml(it.dealDate) + '</td>' +
       '<td>' + subwayText + '</td>' +
       '<td>' + busText + '</td>' +
       '<td>' + schoolText + '</td>' +
@@ -748,12 +756,19 @@
     });
   });
 
+  var latestSearch = 0;
   function search() {
+    var request = ++latestSearch;
     var cash = parseFloat(document.getElementById('cashInput').value) || 0;
     var loan = parseFloat(document.getElementById('loanInput').value) || 0;
     var budget = cash + loan;
     var status = document.getElementById('searchStatus');
 
+    if (cash < 0 || loan < 0) {
+      status.textContent = '현금과 대출 금액은 각각 0 이상 입력해주세요.';
+      resultTable.style.display = 'none';
+      return;
+    }
     if (budget <= 0) {
       status.textContent = '현금 또는 대출 포함 금액을 먼저 입력해주세요.';
       resultTable.style.display = 'none';
@@ -767,6 +782,7 @@
     fetch('/api/real-estate-search?lawdCd=' + encodeURIComponent(select.value) + '&budget=' + encodeURIComponent(budget) + '&regionName=' + encodeURIComponent(regionName))
       .then(function (r) { return r.json(); })
       .then(function (data) {
+        if (request !== latestSearch) return;
         if (data.error) throw new Error(data.error);
         if (!data.items.length) {
           status.textContent = '이 예산으로는 최근 3개월간 이 지역에서 거래된 아파트가 없어요. 예산을 늘리거나 다른 지역을 선택해보세요.';
@@ -781,6 +797,7 @@
         resultTable.style.display = '';
       })
       .catch(function () {
+        if (request !== latestSearch) return;
         status.textContent = '검색에 실패했어요. 잠시 후 다시 시도해주세요.';
         resultTable.style.display = 'none';
       });

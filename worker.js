@@ -79,8 +79,9 @@ async function handleCommentsGet(request, env, url) {
   // than being dropped outright — dropping them would also orphan any
   // still-visible replies underneath, since the client builds reply
   // threads by looking up each reply's parent id in this same list.
-  const visible = admin ? withIds : withIds.map(function (c) {
-    if (!c.deleted) return c;
+  const visible = withIds.map(function (c) {
+    // 2026-12-29 전에 지운 댓글은 원문이 남아 있어 관리자에게만 보임. 그 뒤로는 원문 자체를 지움.
+    if (!c.deleted || (admin && c.text)) return c;
     return { id: c.id, parentId: c.parentId, time: c.time, name: '[삭제됨]', text: '삭제된 댓글이에요.', deleted: true };
   });
   return json(visible);
@@ -132,9 +133,9 @@ async function handleCommentsPost(request, env) {
   return json({ ok: true });
 }
 
-// soft-delete only — sets deleted:true instead of removing the entry, so
-// the admin view (handleCommentsGet with a valid ?admin= key) can still
-// see what was removed and why, e.g. to double-check a moderation call.
+// 닉네임과 내용은 저장소에서 완전히 지우고(되돌릴 수 없음) 빈 자리만 남김.
+// 자리를 남기는 이유: 아래 달린 답글이 부모 id로 이어져 있어서, 자리까지
+// 없애면 남은 답글이 화면에서 사라짐.
 async function handleCommentsDelete(request, env) {
   let body;
   try {
@@ -160,7 +161,10 @@ async function handleCommentsDelete(request, env) {
   const list = raw ? JSON.parse(raw) : [];
   var found = false;
   list.forEach(function (c, idx) {
-    if (commentId(c, idx) === id) { c.deleted = true; c.deletedAt = Date.now(); found = true; }
+    if (commentId(c, idx) === id) {
+      list[idx] = { id: id, parentId: c.parentId || null, time: c.time, deleted: true, deletedAt: Date.now() };
+      found = true;
+    }
   });
   if (!found) return json({ error: '삭제할 댓글을 찾지 못했어요.' }, 404);
 

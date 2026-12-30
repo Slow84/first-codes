@@ -417,7 +417,7 @@
   function escapeHtml(s) {
     var div = document.createElement('div');
     div.textContent = s == null ? '' : String(s);
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // 따옴표도 바꿔야 href="..." 안에 넣어도 안전함
   }
 
   function pctSpan(pct) {
@@ -1154,18 +1154,22 @@
     var byRange = {};
     var current = [];
 
+    var latest = 0;
     function load(days) {
+      var request = ++latest;
       if (byRange[days]) { current = byRange[days]; drawCoinChart(canvas, current, [], fmtUsd); if (statusEl) statusEl.textContent = ''; return; }
       queueFetch(cgUrl('/api/v3/coins/' + coinId + '/market_chart?vs_currency=usd&days=' + days))
         .then(function (data) {
           var caps = (data.market_caps || []);
           if (!caps.length) throw new Error('no data');
           byRange[days] = caps;
+          if (request !== latest) return;
           current = caps;
           drawCoinChart(canvas, caps, [], fmtUsd);
           if (statusEl) statusEl.textContent = '';
         })
         .catch(function () {
+          if (request !== latest) return;
           if (statusEl) statusEl.textContent = '차트를 불러오지 못했어요. 잠시 후 다시 눌러주세요.';
         });
     }

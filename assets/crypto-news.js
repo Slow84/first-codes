@@ -12,7 +12,12 @@
   function escapeHtml(s) {
     var div = document.createElement('div');
     div.textContent = s == null ? '' : String(s);
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // 따옴표도 바꿔야 href="..." 안에 넣어도 안전함
+  }
+
+  // 바깥에서 받은 주소는 http(s)로 시작할 때만 씀 (javascript: 같은 주소를 막음)
+  function safeUrl(u) {
+    return /^https?:\/\//i.test(u || '') ? escapeHtml(u) : '';
   }
 
   // same demo key as crypto-market.js/crypto-scouting.js — meant for
@@ -171,7 +176,7 @@
       return;
     }
     panel.innerHTML = list.map(function (s) {
-      return '<a class="highlight-row' + spikeClass(s.pct) + '" href="' + escapeHtml(s.item.link) + '" target="_blank" rel="noopener" draggable="false">' +
+      return '<a class="highlight-row' + spikeClass(s.pct) + '" href="' + (safeUrl(s.item.link) || '#') + '" target="_blank" rel="noopener" draggable="false">' +
         '<span class="coin-tag">' + escapeHtml(s.coin.symbol.toUpperCase()) + '</span>' +
         pctSpan(s.pct) +
         '<span class="highlight-title">' + escapeHtml(s.item.title) + '</span>' +
@@ -205,7 +210,7 @@
     if (!top10.length) { el.innerHTML = '<tr><td colspan="3" class="loading-note">더 지난 뉴스가 없어요</td></tr>'; return; }
     el.innerHTML = top10.map(function (n) {
       return '<tr>' +
-        '<td><a class="archive-title-link" href="' + escapeHtml(n.link) + '" target="_blank" rel="noopener" draggable="false">' + escapeHtml(n.titleKo || n.title) + '</a></td>' +
+        '<td><a class="archive-title-link" href="' + (safeUrl(n.link) || '#') + '" target="_blank" rel="noopener" draggable="false">' + escapeHtml(n.titleKo || n.title) + '</a></td>' +
         '<td class="cell-muted">' + escapeHtml(n.source) + '</td>' +
         '<td class="cell-muted">' + timeAgo(n.pubDate) + '</td>' +
         '</tr>';
@@ -225,8 +230,8 @@
       grid.innerHTML = '<p class="loading-note">최근 6시간 이내 올라온 뉴스가 없어요. 아래 표에서 그 이전 뉴스를 볼 수 있어요.</p>';
     } else {
       grid.innerHTML = freshItems.map(function (n) {
-        var thumb = n.image
-          ? '<img class="video-thumb" src="' + escapeHtml(n.image) + '" alt="" loading="lazy" draggable="false">'
+        var thumb = safeUrl(n.image)
+          ? '<img class="video-thumb" src="' + safeUrl(n.image) + '" alt="" loading="lazy" draggable="false">'
           : '<div class="video-thumb"></div>';
         // coin matching always runs on the original English title — a
         // machine translation of "Bitcoin" into "비트코인" would silently
@@ -235,7 +240,7 @@
         var matched = coins && coins.length ? matchCoin(n.title, coins) : null;
         // keyed by link (not array index) so it still resolves correctly
         // after this array is filtered down from the full 40-item list.
-        return '<a class="video-card" href="' + escapeHtml(n.link) + '" target="_blank" rel="noopener" draggable="false">' +
+        return '<a class="video-card" href="' + (safeUrl(n.link) || '#') + '" target="_blank" rel="noopener" draggable="false">' +
           thumb +
           '<div class="video-body">' +
           '<div class="video-title">' + escapeHtml(n.titleKo || n.title) + '</div>' +
@@ -397,11 +402,13 @@
     });
   }
 
+  var latestStats = 0;
   function loadStatsChart(range) {
+    var request = ++latestStats;
     fetch('/api/news-stats?range=' + range)
       .then(function (r) { return r.json(); })
-      .then(function (data) { drawStatsChart(data.points || [], range); })
-      .catch(function () { drawStatsChart([], range); });
+      .then(function (data) { if (request === latestStats) drawStatsChart(data.points || [], range); })
+      .catch(function () { if (request === latestStats) drawStatsChart([], range); });
   }
 
   var statsRangeTabs = document.getElementById('newsStatsRangeTabs');

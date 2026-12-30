@@ -10,7 +10,7 @@
   function escapeHtml(s) {
     var div = document.createElement('div');
     div.textContent = s == null ? '' : String(s);
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // 따옴표도 바꿔야 href="..." 안에 넣어도 안전함
   }
 
   function fmtKrw(n) {
@@ -70,7 +70,8 @@
   function render() {
     var threshold = parseFloat(thresholdInput.value);
     if (isNaN(threshold)) threshold = 20;
-    var filtered = allEvents.filter(function (e) { return e.changePct >= threshold; });
+    if (threshold < 1) threshold = 1;
+    var filtered = allEvents.filter(function (e) { return Number.isFinite(e.changePct) && e.changePct >= threshold; });
     var sorted = filtered.slice().sort(function (a, b) {
       var av = cellValue(a, sortKey), bv = cellValue(b, sortKey);
       if (av < bv) return -1 * sortDir;

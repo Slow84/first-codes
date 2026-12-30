@@ -22,7 +22,12 @@
   function escapeHtml(s) {
     var div = document.createElement('div');
     div.textContent = s == null ? '' : String(s);
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // 따옴표도 바꿔야 href="..." 안에 넣어도 안전함
+  }
+
+  // 바깥에서 받은 주소는 http(s)로 시작할 때만 씀 (javascript: 같은 주소를 막음)
+  function safeUrl(u) {
+    return /^https?:\/\//i.test(u || '') ? escapeHtml(u) : '';
   }
 
   function fmtViews(n) {
@@ -40,7 +45,7 @@
     }
     grid.innerHTML = videos.map(function (v, i) {
       return '<a class="video-card" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener">' +
-        '<img class="video-thumb" src="' + escapeHtml(v.thumbnail) + '" alt="" loading="lazy">' +
+        '<img class="video-thumb" src="' + safeUrl(v.thumbnail) + '" alt="" loading="lazy">' +
         '<div class="video-body">' +
         '<div class="video-rank">#' + (i + 1) + '</div>' +
         '<div class="video-title">' + escapeHtml(v.title) + '</div>' +
@@ -49,7 +54,9 @@
     }).join('');
   }
 
+  var latest = 0;
   function load() {
+    var request = ++latest;
     var key = currentRegion + ':' + currentRange + ':' + currentCategory;
     if (cache[key]) { renderVideos(cache[key]); return; }
     grid.innerHTML = '<p class="loading-note">불러오는 중...</p>';
@@ -58,9 +65,10 @@
       .then(function (res) {
         if (!res.ok) throw new Error(res.data.error || 'failed');
         cache[key] = res.data.videos || [];
-        renderVideos(cache[key]);
+        if (request === latest) renderVideos(cache[key]);
       })
       .catch(function () {
+        if (request !== latest) return;
         grid.innerHTML = '<p class="loading-note">불러오지 못했어요. 잠시 후 다시 시도해주세요.</p>';
       });
   }

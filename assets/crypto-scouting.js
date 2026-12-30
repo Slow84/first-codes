@@ -42,7 +42,12 @@
   function escapeHtml(s) {
     var div = document.createElement('div');
     div.textContent = s == null ? '' : String(s);
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // 따옴표도 바꿔야 href="..." 안에 넣어도 안전함
+  }
+
+  // 바깥에서 받은 주소는 http(s)로 시작할 때만 씀 (javascript: 같은 주소를 막음)
+  function safeUrl(u) {
+    return /^https?:\/\//i.test(u || '') ? escapeHtml(u) : '';
   }
 
   function fmtNum(n) {
@@ -105,13 +110,13 @@
 
   function fmtGenesisDate(s) {
     if (!s) return '<span class="cell-muted">정보없음</span>';
-    return s;
+    return escapeHtml(s);
   }
 
   function renderRow(c) {
     return '<tr>' +
-      '<td><a class="coin-cell coin-link" href="https://www.coingecko.com/en/coins/' + c.id + '" target="_blank" rel="noopener">' +
-        '<img src="' + c.image + '" alt="" loading="lazy">' +
+      '<td><a class="coin-cell coin-link" href="https://www.coingecko.com/en/coins/' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener">' +
+        '<img src="' + safeUrl(c.image) + '" alt="" loading="lazy">' +
         '<strong>' + escapeHtml(c.name) + '</strong><span>' + escapeHtml(c.symbol.toUpperCase()) + '</span>' +
       '</a></td>' +
       '<td>' + fmtUsdPrice(c.current_price) + '</td>' +
@@ -121,7 +126,7 @@
       '<td class="cell-warn">' + (c.ath_change_percentage != null ? c.ath_change_percentage.toFixed(1) + '%' : '-') + '</td>' +
       '<td>' + fmtGenesisDate(c.genesis_date) + '</td>' +
       '<td>' + fmtUsdAgg(c.total_volume) + '</td>' +
-      '<td class="cell-muted">' + (c.exchanges != null ? c.exchanges : '준비중') + '</td>' +
+      '<td class="cell-muted">' + (c.exchanges != null ? c.exchanges : (c.detailsLoaded ? '정보없음' : '준비중')) + '</td>' +
       '<td>' + (c.devScore != null ? fmtNum(c.devScore) : '<span class="cell-muted">' + (c.detailsLoaded ? '정보없음' : '불러오는 중') + '</span>') + '</td>' +
       '<td>' + (INVESTOR_NOTES[c.id] ? escapeHtml(INVESTOR_NOTES[c.id]) : '<span class="cell-muted">조사 필요</span>') + '</td>' +
       '</tr>';
@@ -135,7 +140,7 @@
       if (!emptyMsgEl) {
         emptyMsgEl = document.createElement('p');
         emptyMsgEl.className = 'loading-note';
-        emptyMsgEl.textContent = '지금은 조건에 맞는 코인이 없어요.';
+        emptyMsgEl.textContent = failedPages ? '불러온 자료에서 조건에 맞는 코인을 찾지 못했어요.' : '지금은 조건에 맞는 코인이 없어요.';
         table.insertAdjacentElement('afterend', emptyMsgEl);
       }
     } else {
@@ -254,15 +259,16 @@
   function fetchDetails() {
     runPool(candidates, POOL_CONCURRENCY, function (c) {
       return fetch(cgUrl('/api/v3/coins/' + c.id + '?localization=false&tickers=true&market_data=false&sparkline=false'))
-        .then(function (r) { return r.json(); })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
         .then(function (detail) {
           c.genesis_date = detail.genesis_date || null;
-          c.exchanges = detail.tickers ? detail.tickers.length : 0;
+          var markets = (detail.tickers || []).map(function (t) { return t.market && t.market.identifier; }).filter(Boolean);
+          c.exchanges = Array.isArray(detail.tickers) ? new Set(markets).size : null;
           var githubUrls = detail.links && detail.links.repos_url && detail.links.repos_url.github;
           return fetchDevScore(githubUrls).then(function (score) { c.devScore = score; });
         })
         .then(function () { c.detailsLoaded = true; })
-        .catch(function () { c.genesis_date = null; c.exchanges = 0; c.devScore = null; c.detailsLoaded = true; });
+        .catch(function () { c.genesis_date = null; c.exchanges = null; c.devScore = null; c.detailsLoaded = true; });
     }, function () { render(); }, function () {});
   }
 
@@ -271,17 +277,19 @@
   // pages 3 through 16 (rank 501-4000).
   var START_PAGE = 3, END_PAGE = 16;
   var allCoins = [];
+  var failedPages = 0;
 
   function fetchPages() {
     var pages = [];
     for (var p = START_PAGE; p <= END_PAGE; p++) pages.push(p);
     runPool(pages, POOL_CONCURRENCY, function (page) {
       return fetch(cgUrl('/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=' + page + '&sparkline=false'))
-        .then(function (r) { return r.json(); })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
         .then(function (coins) {
-          if (Array.isArray(coins)) allCoins = allCoins.concat(coins);
+          if (!Array.isArray(coins)) throw new Error();
+          allCoins = allCoins.concat(coins);
         })
-        .catch(function () {});
+        .catch(function () { failedPages++; });
     }, function (done, total) {
       if (loadingMsg) loadingMsg.textContent = '시가총액 501~4000위 코인을 불러오는 중... (' + done + '/' + total + ')';
     }, finishLoading);
@@ -299,7 +307,10 @@
         return c;
       });
 
-    if (loadingMsg) loadingMsg.remove();
+    if (failedPages && loadingMsg) {
+      loadingMsg.textContent = '목록 ' + failedPages + '개를 불러오지 못했어요. 새로고침해주세요.';
+      if (failedPages === END_PAGE - START_PAGE + 1) return;
+    } else if (loadingMsg) loadingMsg.remove();
     table.style.display = '';
     render();
     if (candidates.length) fetchDetails();
