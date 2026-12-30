@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mini Chef: Cooking Game · sloworld</title>
+<meta name="description" content="Roll, pour, bake and decorate pizza, cupcakes, cookies, cake and donuts in this cooking game for little kids. Just drag and tap. There’s no way to fail!">
+<!-- Sharing and search metadata -->
+<link rel="canonical" href="https://sloworld.xyz/en/life/cooking-game">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sloworld">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Mini Chef: Cooking Game">
+<meta property="og:description" content="Roll, pour, bake and decorate pizza, cupcakes, cookies, cake and donuts in this cooking game for little kids. Just drag and tap. There’s no way to fail!">
+<meta property="og:url" content="https://sloworld.xyz/en/life/cooking-game">
+<meta property="og:image" content="https://sloworld.xyz/assets/og/cooking.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Mini Chef: Cooking Game",
+  "description": "Roll, pour, bake and decorate pizza, cupcakes, cookies, cake and donuts in this cooking game for little kids. Just drag and tap. There’s no way to fail!",
+  "url": "https://sloworld.xyz/en/life/cooking-game",
+  "inLanguage": "en"
+}
+</script>
+<!-- /Sharing and search metadata -->
+<link rel="alternate" hreflang="en" href="https://sloworld.xyz/en/life/cooking-game">
+<link rel="alternate" hreflang="ko" href="https://sloworld.xyz/life/cooking-game">
+<link rel="alternate" hreflang="x-default" href="https://sloworld.xyz/en/life/cooking-game">
+<meta name="google-adsense-account" content="ca-pub-2127159739328027">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2127159739328027" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M4DDJN0X0N"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag("js", new Date());
+  gtag("config", "G-M4DDJN0X0N");
+</script>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "y7qtol68rr");
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/style.css?v=1798655684">
+<style>
+  .cook-wrap { max-width: 1180px; margin: 0 auto; }
+  .cook-stage {
+    position: relative; height: min(78vh, 720px); min-height: 540px; border-radius: 28px; overflow: hidden;
+    background: #A9E6F0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    box-shadow: 0 22px 50px -24px rgba(20, 60, 80, .55);
+  }
+  .cook-stage > svg { display: block; width: 100%; height: 100%; overflow: visible; font-family: inherit; }
+  .cook-btn {
+    position: absolute; top: 14px; width: 52px; height: 52px; border-radius: 50%; border: 4px solid #4A2A1A; background: #fff; color: #4A2A1A;
+    display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 0 #4A2A1A; padding: 0; z-index: 2;
+  }
+  .cook-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #4A2A1A; }
+  .cook-btn svg { width: 26px; height: 26px; }
+  .cook-btn[hidden] { display: none; }
+  #cookHome { left: 14px; } #cookSound { right: 14px; }
+  #cookSound .off { display: none; } #cookSound[aria-pressed="false"] .on { display: none; } #cookSound[aria-pressed="false"] .off { display: block; }
+
+  .cook-stage text { font-weight: 800; fill: #4A2A1A; text-anchor: middle; }
+  .grab { cursor: grab; } .tapme { cursor: pointer; }
+  .tapme:focus { outline: none; } .tapme:focus-visible .ring { opacity: 1; }
+  .cook-stage [class*="a-"] { transform-box: fill-box; transform-origin: 50% 100%; }
+  .a-bob { animation: cbob 2.6s ease-in-out infinite; }
+  .a-pulse { transform-origin: 50% 50% !important; animation: cpulse 1s ease-in-out infinite; }
+  .a-pop { transform-origin: 50% 50% !important; animation: cpop .42s cubic-bezier(.3,1.7,.5,1) both; }
+  .a-shake { transform-origin: 50% 80% !important; animation: cshake .36s ease-in-out infinite; }
+  .a-blink { transform-origin: 50% 50% !important; animation: cblink 4.4s infinite; }
+  .a-steam { animation: csteam 2.4s ease-out infinite; opacity: 0; }
+  .a-bub { transform-origin: 50% 50% !important; animation: cbub 1.1s ease-in-out infinite; }
+  @keyframes cbob { 50% { transform: translateY(-4px) scale(1.012, .99); } }
+  @keyframes cpulse { 50% { transform: scale(1.09); } }
+  @keyframes cpop { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes cshake { 0%,100% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-4px,2px) rotate(-1.6deg); } 50% { transform: translate(3px,-4px) rotate(1.3deg); } 75% { transform: translate(-2px,-1px) rotate(-1deg); } }
+  @keyframes cblink { 0%,93%,100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+  @keyframes csteam { 0% { opacity: 0; transform: translateY(14px) scale(.7); } 30% { opacity: .95; } 100% { opacity: 0; transform: translateY(-46px) scale(1.25); } }
+  @keyframes cbub { 0%,100% { transform: scale(.4); } 50% { transform: scale(1.15); } }
+
+  /* animal moods: only one face is shown at a time */
+  .an .m { display: none; }
+  .an.hungry .m-hungry, .an.happy .m-happy, .an.full .m-full { display: inline; }
+  .an.open .m { display: none; } .an.open .m-open { display: inline; }
+  .an .armup { display: none; } .an.joy .armup { display: inline; } .an.joy .armdown { display: none; }
+  .an .belly { transform-box: fill-box; transform-origin: 50% 40%; transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+  .an.full .belly { transform: scale(1.2); }
+  .an.joy .jump { animation: cjump .5s ease-in-out 3; }
+  .an.no .jump { animation: cno .28s ease-in-out 3; }
+  .an .think { opacity: 0; } .an.hungry .think { animation: cthink 8s infinite; animation-delay: var(--d); }
+  .an.open .think { visibility: hidden; }
+  @keyframes cjump { 0%,100% { transform: translateY(0) scale(1.03,.96); } 45% { transform: translateY(-24px) scale(.98,1.04); } }
+  @keyframes cno { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+  @keyframes cthink { 0% { opacity: 0; } 4%,24% { opacity: 1; } 28%,100% { opacity: 0; } }
+
+  @media (max-width: 760px) {
+    .page > .section.cook-section { padding: 14px 8px 28px; }
+    .cook-stage { height: auto; min-height: 0; aspect-ratio: 400 / 620; max-height: calc(100svh - 70px); width: 100%; border-radius: 22px; }
+    .cook-btn { width: 48px; height: 48px; top: 10px; } #cookHome { left: 10px; } #cookSound { right: 10px; }
+  }
+  /* 가로로 눕힌 폰: 놀이 전체가 한 화면에 들어오게 줄이고, 양옆은 페이지를 넘길 수 있게 비워 둔다 */
+  @media (max-height: 560px) {
+    .page > .section.cook-section { padding: 8px; }
+    .cook-stage { height: calc(100svh - 16px); min-height: 0; max-height: none; aspect-ratio: auto; max-width: min(600px, 130svh); margin: 0 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .a-bob, .a-pulse, .a-shake { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+<nav class="topbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">sloworld</a>
+    <div class="nav-links">
+      <div class="nav-item">
+        <button type="button">Economy</button>
+        <div class="mega">
+          <div class="mega-cols">
+            <div>
+              <div class="mega-col-title">Investing basics</div>
+              <a class="mega-link" href="/en/economy/what-is-stock.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M21 7v6h-6"/></svg></span><span><strong>What Is a Stock</strong><span>How to own part of a company</span></span></a>
+              <a class="mega-link" href="/en/economy/what-is-crypto.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg></span><span><strong>What Is Crypto</strong><span>How coins work</span></span></a>
+              <a class="mega-link" href="/en/economy/what-is-etf.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span><strong>What Is an ETF</strong><span>A beginner's guide</span></span></a>
+              <a class="mega-link" href="/en/economy/diversification.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg></span><span><strong>Why Diversify</strong><span>Not all eggs in one basket</span></span></a>
+            </div>
+            <div>
+              <div class="mega-col-title">Everyday economics</div>
+              <a class="mega-link" href="/en/economy/inflation.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r="0.5" fill="currentColor"/></svg></span><span><strong>What Is Inflation</strong><span>What rising prices really mean</span></span></a>
+              <a class="mega-link" href="/en/economy/interest-rate.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span><strong>Interest Rates and Daily Life</strong><span>Why loan costs rise too</span></span></a>
+              <a class="mega-link" hreflang="ko" href="/economy/credit-score.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><span><strong>Managing Your Credit Score</strong><span>The number behind your loan rate</span></span></a>
+              <a class="mega-link" hreflang="ko" href="/economy/emergency-fund.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none"/></svg></span><span><strong>How Big an Emergency Fund</strong><span>Money that protects you</span></span></a>
+            </div>
+          </div>
+          <a class="mega-foot" href="/en/economy/">See all economy articles →</a>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">Life</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">Parenting and home</div>
+              <a class="mega-link" hreflang="ko" href="/life/menu.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span><strong>Dinner Menu Picker</strong><span>Dinner ideas for ages 1 to 3</span></span></a>
+              <a class="mega-link" hreflang="ko" href="/life/play.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4V8z"/></svg></span><span><strong>Age-Based Play Picker</strong><span>Play ideas by age</span></span></a><a class="mega-link" hreflang="ko" href="/life/where-to-play.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s7-7.5 7-12a7 7 0 10-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span><strong>Where to Play Today</strong><span>Kids cafes and indoor playgrounds</span></span></a><a class="mega-link" href="/en/life/cooking-game.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M6 13a6 6 0 0112 0"/><path d="M9 3.5c0 1-.6 1.5-.6 2.5M12 2.5c0 1.2-.7 1.7-.7 2.8M15 3.5c0 1-.6 1.5-.6 2.5"/></svg></span><span><strong>Mini Chef Cooking Game</strong><span>Tap-and-drag cooking for toddlers</span></span></a><a class="mega-link" hreflang="ko" href="/life/stay.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19v-8a2 2 0 012-2h14a2 2 0 012 2v8"/><path d="M3 16h18"/><path d="M7 9V6h5v3"/></svg></span><span><strong>Family Stay Finder</strong><span>Compare stays and prices in Korea</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">Crypto</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">Crypto</div>
+              <a class="mega-link" hreflang="ko" href="/crypto/market.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span><strong>Market Analysis</strong><span>Charts, TVL, top 5 movers</span></span></a>
+              <a class="mega-link" hreflang="ko" href="/crypto/scouting.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span><strong>Coin Scouting</strong><span>Drop from peak, GitHub activity</span></span></a>
+              <a class="mega-link" hreflang="ko" href="/crypto/hourly-movers.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><span><strong>Hourly Movers</strong><span>Past week only, not a forecast</span></span></a>
+              <a class="mega-link" hreflang="ko" href="/crypto/news.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span><strong>Coin News</strong><span>Latest from CoinDesk and Cointelegraph</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">Real Estate</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">Real estate</div>
+              <a class="mega-link" hreflang="ko" href="/real-estate/index.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></span><span><strong>Upgrade Dashboard</strong><span>Rates, currency, liquidity, sale prices</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">AI</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">AI</div>
+              <a class="mega-link" href="/en/ai/tips.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0012 3z"/></svg></span><span><strong>How to Ask AI</strong><span>Get the answer you want</span></span></a>
+              <a class="mega-link" hreflang="ko" href="/ai/programs.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M12 7.5v5.5M9.5 10.7l2.5 2.5 2.5-2.5M8 20.5h8"/></svg></span><span><strong>Install AI Apps</strong><span>Setup steps and first things to try</span></span></a>
+              <a class="mega-link" hreflang="ko" href="/ai/weekly.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></span><span><strong>AI Weekly</strong><span>This week in AI, in plain words</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <button type="button">Etc</button>
+        <div class="mega narrow">
+          <div class="mega-cols one-col">
+            <div>
+              <div class="mega-col-title">Etc</div>
+              <a class="mega-link" hreflang="ko" href="/etc/lotto.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none"/></svg></span><span><strong>Lotto Number Generator</strong><span>Six random numbers</span></span></a>
+              <a class="mega-link" hreflang="ko" href="/etc/youtube.html"><span class="mega-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10 9.5l5 2.5-5 2.5v-5z" fill="currentColor" stroke="none"/></svg></span><span><strong>Trending Videos</strong><span>Korea and global, top 10</span></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <a href="/en/life/cooking-game.html" hreflang="en" lang="en" aria-current="page">EN</a>
+      <a href="/life/cooking-game.html" hreflang="ko" lang="ko">한국어</a>
+    </div>
+    <a href="/inquiry.html" hreflang="ko" class="nav-cta">Partnerships</a>
+  </div>
+</nav>
+<header class="page-hero">
+    <div class="crumb"><a href="/life/index.html" hreflang="ko">Life (Korean)</a> / Toddler Games</div>
+    <h1>Mini Chef: Cooking Game</h1>
+    <p class="lead">Choose pizza, cupcakes, cookies, cake or donuts. Make your treat and feed it to your hungry friends. Drag, rub and tap with your finger to play!</p>
+</header>
+</div>
+
+<main class="page">
+<section class="section cook-section">
+  <div class="cook-wrap">
+    <div class="cook-stage" id="cookStage">
+      <button type="button" class="cook-btn" id="cookHome" aria-label="Back to menu" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5L12 4l8 7.5M6.5 10v9.5h11V10"/></svg>
+      </button>
+      <button type="button" class="cook-btn" id="cookSound" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 010 6M18 6.5a8 8 0 010 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+      <svg id="cookSvg" viewBox="0 0 400 620" role="application" aria-label="Cooking game screen">
+        <defs id="cookDefs"></defs>
+        <g id="cookBg"></g>
+        <g id="cookScene"></g>
+        <g id="cookFx" pointer-events="none"></g>
+        <g id="cookSay" pointer-events="none"></g>
+      </svg>
+      <noscript><p style="padding:24px">Turn on JavaScript to play.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="disclaimer">
+      This game is for pretend play only. It doesn’t teach real cooking. There are no right answers and no way to fail. Anyone can drag, drop and play!
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="sitefoot">
+  <div>
+    <div><a class="logo" href="/">sloworld</a><p>Slowly, but steadily building up.</p></div>
+    <div><b>Economy</b><a href="/en/economy/">See all 16 articles</a></div>
+    <div><b>Life</b><a href="/life/menu.html" hreflang="ko">Dinner Menu Picker</a><a href="/life/play.html" hreflang="ko">Age-Based Play Picker</a><a href="/life/where-to-play.html" hreflang="ko">Where to Play Today</a><a href="/en/life/cooking-game.html">Mini Chef Cooking Game</a><a href="/life/stay.html" hreflang="ko">Family Stay Finder</a></div>
+    <div><b>Crypto · Real Estate</b><a href="/crypto/market.html" hreflang="ko">Market Analysis</a><a href="/crypto/news.html" hreflang="ko">Coin News</a><a href="/crypto/index.html" hreflang="ko">Crypto</a><a href="/real-estate/index.html" hreflang="ko">Real Estate</a><a href="/real-estate/upgrade.html" hreflang="ko">Where to Upgrade To</a></div>
+    <div><b>AI · Etc</b><a href="/en/ai/tips.html">How to Ask AI</a><a href="/ai/programs.html" hreflang="ko">Install AI Apps</a><a href="/ai/weekly.html" hreflang="ko">AI Weekly</a><a href="/etc/lotto.html" hreflang="ko">Lotto Number Generator</a><a href="/etc/youtube.html" hreflang="ko">Trending Videos</a></div>
+    <div><b>sloworld</b><a href="/sitemap.html" hreflang="ko">Sitemap</a><a href="/inquiry.html" hreflang="ko">Partnerships</a><a href="/privacy.html" hreflang="ko">Privacy policy</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // ================= 그림 (전부 직접 그린 SVG) =================
+  var O = '#4A2A1A';
+  function el(t, a, inner) { var s = '<' + t; for (var k in a) s += ' ' + k + '="' + a[k] + '"'; return s + (inner == null ? '/>' : '>' + inner + '</' + t + '>'); }
+  function at(x, y, s, inner, extra) { return '<g transform="translate(' + x + ' ' + y + ')' + (s === 1 ? '' : ' scale(' + s + ')') + '"' + (extra || '') + '>' + inner + '</g>'; }
+  function gloss(x, y, rx, ry, r, o) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#fff" opacity="' + (o || .55) + '" transform="rotate(' + (r || 0) + ' ' + x + ' ' + y + ')"/>'; }
+  // 작은 얼굴 (재료용)
+  function face(x, y, s) {
+    return at(x, y, s || 1, '<g class="a-blink"><ellipse cx="-10" cy="0" rx="4.2" ry="5.4" fill="#2B1710"/><ellipse cx="10" cy="0" rx="4.2" ry="5.4" fill="#2B1710"/><circle cx="-11.3" cy="-2" r="1.7" fill="#fff"/><circle cx="8.7" cy="-2" r="1.7" fill="#fff"/></g><ellipse cx="-17" cy="7" rx="4.5" ry="3" fill="#FF6F7D" opacity=".6"/><ellipse cx="17" cy="7" rx="4.5" ry="3" fill="#FF6F7D" opacity=".6"/><path d="M-5 5.5Q0 11 5 5.5" fill="none" stroke="#2B1710" stroke-width="2.6" stroke-linecap="round"/>');
+  }
+  var ING = {
+    pepperoni: '<circle r="33" fill="#EF5B43" stroke="#8E2418" stroke-width="4"/><circle r="26" fill="none" stroke="#F98A6B" stroke-width="3" opacity=".7"/><circle cx="-14" cy="-17" r="4" fill="#C53A28"/><circle cx="13" cy="-19" r="3.2" fill="#C53A28"/><circle cx="1" cy="22" r="3.6" fill="#C53A28"/><circle cx="-20" cy="13" r="2.8" fill="#C53A28"/>' + gloss(-13, -24, 9, 4, -28) + face(0, -2, 1.05),
+    mushroom: '<path d="M-13 8h26l3 20q0 9-9 9H-7q-9 0-9-9z" fill="#FFF3DF" stroke="#7A4A26" stroke-width="4" stroke-linejoin="round"/><path d="M-37 5C-37-42 37-42 37 5q0 10-11 10h-52Q-37 15-37 5z" fill="#F0A868" stroke="#7A4A26" stroke-width="4"/><circle cx="-19" cy="-12" r="6" fill="#FFE1BC"/><circle cx="20" cy="-14" r="5" fill="#FFE1BC"/><circle cx="2" cy="-23" r="5.5" fill="#FFE1BC"/>' + gloss(-16, -24, 8, 3.5, -30) + face(0, 1, 1),
+    olive: '<ellipse rx="31" ry="32" fill="#5B8C3A" stroke="#2C4A1C" stroke-width="4"/><ellipse cy="3" rx="25" ry="24" fill="#6FA548"/>' + gloss(-13, -20, 9, 5, -30) + '<g class="a-blink"><ellipse cx="-11" cy="-5" rx="4.6" ry="5.8" fill="#22160F"/><ellipse cx="11" cy="-5" rx="4.6" ry="5.8" fill="#22160F"/><circle cx="-12.5" cy="-7" r="1.8" fill="#fff"/><circle cx="9.5" cy="-7" r="1.8" fill="#fff"/></g><circle cy="12" r="9" fill="#E8482F" stroke="#2C4A1C" stroke-width="3.5"/><ellipse cx="-2" cy="9" rx="3.5" ry="2" fill="#fff" opacity=".5"/>',
+    pepper: '<path d="M-2-24q-3-12 7-17" fill="none" stroke="#2F6B33" stroke-width="8" stroke-linecap="round"/><path d="M0-22C-12-34-38-28-36-2c1 22 12 36 23 34 6-1 8-4 13-4s7 3 13 4C24 34 35 20 36-2 38-28 12-34 0-22z" fill="#FFC72E" stroke="#8A5A08" stroke-width="4" stroke-linejoin="round"/><path d="M-13-22q-8 12-3 48M13-22q8 12 3 48" fill="none" stroke="#E79E12" stroke-width="3" stroke-linecap="round"/>' + gloss(-23, -13, 5, 9, 18) + face(0, 2, 1.05),
+    pineapple: '<path d="M0-14C-16-20-20-32-17-39-10-36-6-32-5-28-6-36-3-42 1-46 5-42 7-36 6-28 9-33 14-36 19-38 20-28 14-19 0-14z" fill="#4DB556" stroke="#23622B" stroke-width="3.5" stroke-linejoin="round"/><ellipse cy="10" rx="28" ry="28" fill="#FFD447" stroke="#9A6A0C" stroke-width="4"/><path d="M-21-6L14 33M-9-14L25 22M21-6L-14 33M9-14L-25 22" stroke="#EBAE22" stroke-width="2.6"/>' + gloss(-14, -4, 5, 8, 35) + face(0, 9, 1)
+  };
+  var TOOL = {
+    sauce: '<path d="M14-14L58-84" stroke="' + O + '" stroke-width="19" stroke-linecap="round"/><path d="M14-14L58-84" stroke="#FFB45E" stroke-width="11" stroke-linecap="round"/><path d="M24-36L52-80" stroke="#FFD9A0" stroke-width="3.5" stroke-linecap="round"/><ellipse rx="37" ry="31" fill="#C9D6E2" stroke="' + O + '" stroke-width="4.5"/><ellipse cy="-2" rx="29" ry="23" fill="#EF4B34"/><ellipse cy="2" rx="22" ry="15" fill="#FF6A4D"/>' + gloss(-13, -10, 9, 4, -20, .7),
+    cheese: '<path d="M-42 20L-34-14Q14-46 42-8L42 20Q0 32-42 20z" fill="#FFD23E" stroke="' + O + '" stroke-width="4.5" stroke-linejoin="round"/><path d="M-34-14Q6-4 42-8 14-46-34-14z" fill="#FFE887" stroke="' + O + '" stroke-width="4" stroke-linejoin="round"/><ellipse cx="-29" cy="8" rx="5" ry="6" fill="#EDAE1C"/><ellipse cx="33" cy="6" rx="4" ry="5" fill="#EDAE1C"/><circle cx="6" cy="-21" r="4" fill="#F3C634"/>' + face(2, 9, .98)
+  };
+  function pin() {
+    return '<rect x="-158" y="-10" width="316" height="20" rx="10" fill="#E5533F" stroke="' + O + '" stroke-width="4.5"/><rect x="-112" y="-29" width="224" height="58" rx="20" fill="#F3BC7B" stroke="' + O + '" stroke-width="5"/><g clip-path="url(#pinClip)"><g id="pinLines" stroke="#DC9A55" stroke-width="4" stroke-linecap="round"><path d="M-80-60h60M10-46h70M-60-30h40M30-14h60M-90 0h70M0 16h50M-50 30h90M20 46h60M-80 60h60"/></g><rect x="-112" y="-29" width="224" height="13" fill="#fff" opacity=".38"/></g>' + at(0, 2, 1.25, face(0, 0));
+  }
+  var DOUGH = 'M0-130C46-134 96-108 118-62 142-14 128 50 92 90 52 132-12 138-62 116-114 92-138 40-130-14-122-76-66-126 0-130z';
+  function hand() { return '<g transform="rotate(-18)"><path d="M-7 0V-30a8 8 0 0116 0V-6l18 4q10 3 9 13l-3 20q-2 13-15 13H6Q-3 44-8 36L-22 14q-4-8 3-11 6-3 12 5z" fill="#fff" stroke="' + O + '" stroke-width="4.5" stroke-linejoin="round"/></g>'; }
+
+  // 피자 한 판: 어디서나 이 그림 하나를 <use>로 불러 쓴다. 그래서 크기가 달라도 토핑이 밀리지 않는다.
+  function pizzaArt(done) {
+    var sh = '', i, a, r, x, y;
+    for (i = 0; i < 120; i++) {
+      a = i * 2.4; r = Math.sqrt((i + .5) / 120) * 101; x = Math.cos(a) * r; y = Math.sin(a) * r;
+      sh += '<rect x="-11" y="-3" width="22" height="6.5" rx="3.2" fill="' + ['#FFF0A8', '#FFE070', '#FFD24A'][i % 3] + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (i * 67 % 180) + ')"/>';
+    }
+    var sp = '', bb = '';
+    [[-52, -48, 17], [34, -66, 13], [66, 18, 18], [-18, 14, 12], [-70, 26, 14], [18, 74, 17], [-34, 78, 11], [22, -14, 11]].forEach(function (s) {
+      sp += '<ellipse cx="' + s[0] + '" cy="' + s[1] + '" rx="' + s[2] + '" ry="' + s[2] * .72 + '" fill="#D9822B"/>';
+    });
+    [[-20, -76, 8], [70, -30, 9], [-84, -14, 7], [44, 52, 9], [-46, 46, 8], [2, 38, 7]].forEach(function (b, i) {
+      bb += '<circle class="a-bub" style="animation-delay:' + (i * -.2) + 's" cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="#FFF3B8" stroke="#E9B23C" stroke-width="2.5"/>';
+    });
+    return maskTag('mSauce', done) + maskTag('mCheese', done) +
+      '<g id="foodArt"><path id="crust" d="' + DOUGH + '" fill="#FBE0AC" stroke="' + O + '" stroke-width="5"/><path d="' + DOUGH + '" transform="scale(.93)" fill="none" stroke="#fff" stroke-width="7" opacity=".4" stroke-dasharray="90 60 40 80"/><circle r="110" fill="#F6D190"/>' +
+      '<g mask="url(#mSauce)"><circle r="108" fill="#EC4A32"/><path d="M-70-30Q-20-78 40-50T70 34Q30 80-34 60T-40-10Q0-34 30-6T0 26" fill="none" stroke="#FF7355" stroke-width="13" stroke-linecap="round" opacity=".75"/><g fill="#3F9A48"><ellipse cx="-58" cy="34" rx="8" ry="4" transform="rotate(30 -58 34)"/><ellipse cx="52" cy="-58" rx="8" ry="4" transform="rotate(-40 52 -58)"/><ellipse cx="20" cy="70" rx="7" ry="4"/><ellipse cx="-18" cy="-76" rx="7" ry="4" transform="rotate(20 -18 -76)"/></g></g>' +
+      '<g mask="url(#mCheese)"><circle r="101" fill="#FFD75E"/>' + sh + '</g>' +
+      '<g id="brown" opacity="0">' + sp + '</g><g id="bubbles" opacity="0">' + bb + '</g><g id="tops">' + (done ? placed([['pepperoni', -46, -40], ['mushroom', 40, -48], ['pepper', 56, 34], ['olive', -6, 14], ['pineapple', -52, 48], ['pepperoni', 12, 70]], .84) : '') + '</g><g id="toast" opacity="0"><circle r="108" fill="#B5651D"/></g></g>';
+  }
+
+  // ---------- 동물 ----------
+  function eyes(x, y, s) {
+    var e = function (cx) { return '<ellipse cx="' + cx + '" cy="0" rx="8.5" ry="11" fill="#2B1710"/><circle cx="' + (cx - 2.6) + '" cy="-4" r="3.6" fill="#fff"/><circle cx="' + (cx + 3) + '" cy="4.5" r="1.9" fill="#fff"/>'; };
+    var g = function (c, t) { return '<g class="m ' + c + '">' + t + '</g>'; }, L = 'fill="none" stroke="#2B1710" stroke-width="4.2" stroke-linecap="round"';
+    return at(0, y, s || 1,
+      g('m-hungry', '<g class="a-blink">' + e(-x) + e(x) + '</g><path d="M' + (-x - 9) + '-14L' + (-x + 5) + '-20M' + (x + 9) + '-14L' + (x - 5) + '-20" ' + L + '/>') +
+      g('m-open', e(-x) + e(x)) +
+      g('m-happy', '<path d="M' + (-x - 9) + ' 4Q' + -x + '-10 ' + (-x + 9) + ' 4M' + (x - 9) + ' 4Q' + x + '-10 ' + (x + 9) + ' 4" ' + L + '/>') +
+      g('m-full', '<path d="M' + (-x - 9) + '-2Q' + -x + ' 9 ' + (-x + 9) + '-2M' + (x - 9) + '-2Q' + x + ' 9 ' + (x + 9) + '-2" ' + L + '/>'));
+  }
+  function mouth(y, w) {
+    w = w || 1; var L = 'fill="none" stroke="#2B1710" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"';
+    return at(0, y, w,
+      '<g class="m m-hungry"><path d="M-9 4Q-4-3 0 2T9 3" ' + L + '/><path d="M7 5q5 8 0 11-5-3 0-11z" fill="#7CCBF2" stroke="#3C8FBE" stroke-width="1.6"/></g>' +
+      '<g class="m m-open"><ellipse cy="8" rx="16" ry="17" fill="#7A2222" stroke="#2B1710" stroke-width="3.8"/><ellipse cy="17" rx="10" ry="7" fill="#FF8590"/></g>' +
+      '<g class="m m-happy"><path d="M-14-2Q0 4 14-2 13 17 0 17T-14-2z" fill="#7A2222" stroke="#2B1710" stroke-width="3.8" stroke-linejoin="round"/><path d="M-8 11Q0 5 8 11 4 16 0 16T-8 11z" fill="#FF8590"/></g>' +
+      '<g class="m m-full"><path d="M-10 1Q-5 8 0 1 5 8 10 1" ' + L + '/></g>');
+  }
+  function cheeks(x, y, c) { return '<ellipse cx="' + -x + '" cy="' + y + '" rx="9" ry="6" fill="' + c + '" opacity=".65"/><ellipse cx="' + x + '" cy="' + y + '" rx="9" ry="6" fill="' + c + '" opacity=".65"/>'; }
+  function body(y, c, line, belly) {
+    var arm = function (d) { return '<path d="' + d + '" fill="none" stroke="' + line + '" stroke-width="25" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="17" stroke-linecap="round"/>'; };
+    return '<g class="armup">' + arm('M-34 ' + (y - 12) + 'Q-56 ' + (y - 24) + '-55 ' + (y - 48)) + arm('M34 ' + (y - 12) + 'Q56 ' + (y - 24) + ' 55 ' + (y - 48)) + '</g>' +
+      '<ellipse cy="' + (y + 24) + '" rx="46" ry="58" fill="' + c + '" stroke="' + line + '" stroke-width="4.5"/><g class="belly"><ellipse cy="' + (y + 34) + '" rx="30" ry="36" fill="' + belly + '"/></g>' +
+      '<g class="armdown">' + arm('M-38 ' + (y + 6) + 'Q-50 ' + (y + 26) + '-30 ' + (y + 40)) + arm('M38 ' + (y + 6) + 'Q50 ' + (y + 26) + ' 30 ' + (y + 40)) + '</g>';
+  }
+  function bib(y, c) { return '<path d="M-24 ' + y + 'Q0 ' + (y + 12) + ' 24 ' + y + 'L20 ' + (y + 25) + 'Q0 ' + (y + 40) + '-20 ' + (y + 25) + 'z" fill="#fff" stroke="' + O + '" stroke-width="3.5" stroke-linejoin="round"/><path d="M0 ' + (y + 27) + 'c-9-7-9-14-4-14 3 0 4 3 4 3s1-3 4-3c5 0 5 7-4 14z" fill="' + c + '"/>'; }
+  var ANIMALS = {
+    giraffe: { mouthY: 27, art: function () {
+      var l = '#8A5418', c = '#FFCF5C', p = '#E08F2B';
+      return body(116, c, l, '#FFF0C4') + '<path d="M-20 20L-25 104Q0 116 25 104L20 20z" fill="' + c + '" stroke="' + l + '" stroke-width="4.5" stroke-linejoin="round"/><ellipse cx="-10" cy="60" rx="8" ry="6" fill="' + p + '"/><ellipse cx="11" cy="76" rx="8" ry="7" fill="' + p + '"/>' + bib(92, '#4DB556') +
+        '<path d="M-14-34L-18-56M14-34L18-56" stroke="' + l + '" stroke-width="8" stroke-linecap="round"/><circle cx="-18" cy="-58" r="8" fill="' + p + '" stroke="' + l + '" stroke-width="4"/><circle cx="18" cy="-58" r="8" fill="' + p + '" stroke="' + l + '" stroke-width="4"/>' +
+        '<path d="M-32-18Q-60-34-62-14-54 2-33-6zM32-18Q60-34 62-14 54 2 33-6z" fill="' + c + '" stroke="' + l + '" stroke-width="4.5" stroke-linejoin="round"/><ellipse rx="39" ry="42" fill="' + c + '" stroke="' + l + '" stroke-width="4.5"/><path d="M-12-39q12 14 24 0-12-6-24 0z" fill="' + p + '"/><ellipse cx="-28" cy="-20" rx="6" ry="7" fill="' + p + '"/><ellipse cx="29" cy="-19" rx="5" ry="7" fill="' + p + '"/><ellipse cy="29" rx="33" ry="23" fill="#FFF0C4" stroke="' + l + '" stroke-width="4.5"/><circle cx="-10" cy="18" r="2.8" fill="' + l + '"/><circle cx="10" cy="18" r="2.8" fill="' + l + '"/>' + gloss(-14, -31, 8, 3.5, -20, .5) + eyes(17, -4) + cheeks(31, 14, '#FF8A6B') + mouth(29, .85); } },
+    hippo: { mouthY: 32, art: function () {
+      var l = '#54407F', c = '#B79CF0';
+      return body(94, c, l, '#E4D8FF') + bib(62, '#FF7A8A') + '<circle cx="-31" cy="-34" r="11" fill="' + c + '" stroke="' + l + '" stroke-width="4.5"/><circle cx="31" cy="-34" r="11" fill="' + c + '" stroke="' + l + '" stroke-width="4.5"/><circle cx="-31" cy="-34" r="4.5" fill="#FFA9C4"/><circle cx="31" cy="-34" r="4.5" fill="#FFA9C4"/>' +
+        '<ellipse cy="-6" rx="43" ry="38" fill="' + c + '" stroke="' + l + '" stroke-width="4.5"/><ellipse cy="25" rx="53" ry="33" fill="#CDB8F8" stroke="' + l + '" stroke-width="4.5"/><ellipse cx="-20" cy="11" rx="4.5" ry="5.5" fill="' + l + '"/><ellipse cx="20" cy="11" rx="4.5" ry="5.5" fill="' + l + '"/>' + gloss(-13, -33, 11, 4, -14, .5) + eyes(18, -14, .95) + cheeks(41, 24, '#FF7FA8') + mouth(28, 1); } },
+    bear: { mouthY: 26, art: function () {
+      var l = '#6B3A17', c = '#C98548';
+      return body(80, c, l, '#F6D9AE') + bib(50, '#4BA3E8') + '<circle cx="-35" cy="-33" r="16" fill="' + c + '" stroke="' + l + '" stroke-width="4.5"/><circle cx="35" cy="-33" r="16" fill="' + c + '" stroke="' + l + '" stroke-width="4.5"/><circle cx="-35" cy="-33" r="7.5" fill="#F6B98A"/><circle cx="35" cy="-33" r="7.5" fill="#F6B98A"/>' +
+        '<ellipse rx="49" ry="45" fill="' + c + '" stroke="' + l + '" stroke-width="4.5"/><ellipse cy="23" rx="26" ry="21" fill="#FBE6C4" stroke="' + l + '" stroke-width="4"/><path d="M-9 8Q0 4 9 8 8 17 0 18-8 17-9 8z" fill="#3A1F12"/>' + gloss(-3, 9, 3, 1.5, 0, .7) + gloss(-16, -32, 11, 4.5, -20, .45) + eyes(21, -7) + cheeks(36, 13, '#FF7F63') + mouth(25, .82); } },
+    pig: { mouthY: 34, art: function () {
+      var l = '#A8385F', c = '#FFB3CB';
+      return body(78, c, l, '#FFE0EA') + bib(50, '#FFB52E') + '<path d="M-42-16Q-56-56-20-41zM42-16Q56-56 20-41z" fill="#FF96B8" stroke="' + l + '" stroke-width="4.5" stroke-linejoin="round"/><ellipse rx="49" ry="45" fill="' + c + '" stroke="' + l + '" stroke-width="4.5"/><ellipse cy="12" rx="19" ry="13.5" fill="#FF8FB2" stroke="' + l + '" stroke-width="4"/><ellipse cx="-6.5" cy="12" rx="3.2" ry="5" fill="' + l + '"/><ellipse cx="6.5" cy="12" rx="3.2" ry="5" fill="' + l + '"/>' + gloss(-16, -32, 11, 4.5, -20, .6) + eyes(22, -10) + cheeks(35, 10, '#FF5F8F') + mouth(29, .8); } }
+  };
+  function animal(id, i, icon) {
+    return '<g class="jump"><g class="a-bob" style="animation-delay:' + (-i * .7) + 's">' + ANIMALS[id].art() + '</g></g>' +
+      '<g class="think" style="--d:' + (i * 2 + .6) + 's">' + at(36, -62, 1, '<circle cx="-10" cy="27" r="4" fill="#fff" stroke="' + O + '" stroke-width="3"/><ellipse rx="27" ry="21" fill="#fff" stroke="' + O + '" stroke-width="3.5"/>' + icon) + '</g>';
+  }
+  function chef() {
+    var l = '#8A4A16', c = '#FFB65C';
+    return '<g class="an happy"><g class="a-bob">' + body(80, '#fff', O, '#fff') + '<circle cx="-8" cy="88" r="3.5" fill="' + O + '"/><circle cx="-8" cy="108" r="3.5" fill="' + O + '"/><path d="M-26 44Q0 60 26 44L17 68 0 59-17 68z" fill="#EF4B34" stroke="' + O + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M-44-10L-46-50-14-38zM44-10L46-50 14-38z" fill="' + c + '" stroke="' + l + '" stroke-width="4.5" stroke-linejoin="round"/><path d="M-38-22L-39-40-24-34zM38-22L39-40 24-34z" fill="#FF9E8E"/><ellipse rx="50" ry="45" fill="' + c + '" stroke="' + l + '" stroke-width="4.5"/><path d="M-49 4l15 3M-47 18l14-2M49 4l-15 3M47 18l-14-2" stroke="' + l + '" stroke-width="4" stroke-linecap="round"/><ellipse cy="19" rx="21" ry="16" fill="#FFF0DA"/><path d="M-6 8h12l-6 7z" fill="#E8607A" stroke="' + l + '" stroke-width="2.5" stroke-linejoin="round"/>' + eyes(21, -6) + cheeks(36, 12, '#FF7F63') + mouth(20, .75) +
+      '<path d="M-33-34L-37-58C-66-62-58-98-32-92-26-114 26-114 32-92 58-98 66-62 37-58L33-34Q0-46-33-34z" fill="#fff" stroke="' + O + '" stroke-width="4.5" stroke-linejoin="round"/><path d="M-36-54Q0-66 36-54M-16-66v-14M14-67v-15" fill="none" stroke="#D5DEE6" stroke-width="4" stroke-linecap="round"/></g></g>';
+  }
+  function oven() {
+    return '<path d="M-118 128v16M118 128v16" stroke="' + O + '" stroke-width="24" stroke-linecap="round"/><rect x="-146" y="-138" width="292" height="272" rx="42" fill="#FF7F66" stroke="' + O + '" stroke-width="6"/><path d="M-143-52h286v-44q0-39-39-39h-208q-39 0-39 39z" fill="#FFA08A"/><path d="M-143-52h286" stroke="' + O + '" stroke-width="5"/>' + gloss(-92, -120, 30, 6, -4, .6) +
+      '<g id="ovenEyes" class="an open">' + at(0, -92, 1.5, eyes(27, 0)) + '</g>' + cheeks(86, -72, '#FF4F5E') +
+      '<circle cx="-112" cy="-84" r="13" fill="#FFE08A" stroke="' + O + '" stroke-width="4"/><path d="M-112-84v-8" stroke="' + O + '" stroke-width="4" stroke-linecap="round"/><g id="ovenDial"><circle cx="112" cy="-84" r="17" fill="#fff" stroke="' + O + '" stroke-width="4"/><circle id="dialArc" cx="112" cy="-84" r="9" fill="none" stroke="#47B45A" stroke-width="9" stroke-dasharray="0 60" transform="rotate(-90 112 -84)"/></g>' +
+      '<clipPath id="ovClip"><path d="M-112-26H112V20Q112 112 0 112T-112 20z"/></clipPath><path id="ovenIn" d="M-112-26H112V20Q112 112 0 112T-112 20z" fill="#5A231B"/><g clip-path="url(#ovClip)"><g id="ovenGlow" opacity=".25"><ellipse cy="110" rx="130" ry="92" fill="#FF9A2E"/><ellipse cy="118" rx="92" ry="58" fill="#FFD75E"/></g><path d="M-120 58h240M-120 78h240" stroke="#8C5148" stroke-width="5"/><g id="ovenFood"></g><g id="ovenGlass" opacity="0"><rect x="-120" y="-40" width="240" height="170" fill="#FFB45E" opacity=".16"/><path d="M-84-30L-108 40M-58-30L-92 74" stroke="#fff" stroke-width="10" opacity=".4" stroke-linecap="round"/></g></g><path d="M-112-26H112V20Q112 112 0 112T-112 20z" fill="none" stroke="' + O + '" stroke-width="7" stroke-linejoin="round"/>';
+  }
+  function steam(x, y, s, d) { return at(x, y, s, '<g class="a-steam" style="animation-delay:' + d + 's"><path d="M0 20Q-14 6 0-8T0-36" fill="none" stroke="#5FB7C9" stroke-width="15" stroke-linecap="round" opacity=".5"/><path d="M0 20Q-14 6 0-8T0-36" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g>'); }
+  function background() {
+    var t = '', x, y; for (y = -10; y < 640; y += 62) t += '<path d="M-1400 ' + y + 'H1800"/>'; for (x = -1400; x < 1800; x += 62) t += '<path d="M' + x + '-20V640"/>';
+    var jar = function (x, c, h) { return at(x, 0, 1, '<rect x="-19" y="' + -h + '" width="38" height="' + h + '" rx="9" fill="#fff" stroke="' + O + '" stroke-width="4"/><rect x="-14" y="' + (-h * .62) + '" width="28" height="' + (h * .62 - 5) + '" rx="5" fill="' + c + '"/><rect x="-15" y="' + (-h - 11) + '" width="30" height="13" rx="5" fill="#EF6A50" stroke="' + O + '" stroke-width="4"/>'); };
+    var shelf = '<rect x="-120" y="0" width="240" height="17" rx="8" fill="#E9A15A" stroke="' + O + '" stroke-width="4"/>' + jar(-82, '#FF8590', 52) + jar(-32, '#FFD75E', 40) + jar(18, '#7CC96B', 58) + at(78, -26, .78, ING.mushroom);
+    var win = '<rect x="-92" y="-76" width="184" height="152" rx="22" fill="#fff" stroke="' + O + '" stroke-width="5"/><rect x="-76" y="-60" width="152" height="120" rx="12" fill="#C8F0FF"/><circle cx="38" cy="-22" r="22" fill="#FFD75E"/><path d="M-76 60v-28q26-30 54 0 40-34 98 6v14q0 8-12 8z" fill="#8AD67A"/><path d="M0-60V60M-76 0H76" stroke="#fff" stroke-width="9"/><path d="M-104 80h208" stroke="' + O + '" stroke-width="15" stroke-linecap="round"/><path d="M-104 80h208" stroke="#E9A15A" stroke-width="7" stroke-linecap="round"/>';
+    return '<rect x="-1400" y="-20" width="3200" height="700" fill="#A9E6F0"/><g stroke="#C6F1F7" stroke-width="4">' + t + '</g>' + at(-190, 250, 1, shelf) + at(590, 200, 1.05, win) + at(-190, 118, .001, '') +
+      '<g id="counter" style="transition:transform .5s cubic-bezier(.3,1,.4,1)"><rect x="-1400" y="0" width="3200" height="760" fill="#FFD6A0"/><g stroke="#F6C283" stroke-width="5" stroke-linecap="round"><path d="M-300 96h210M-40 210h130M330 120h210M420 300h240M-260 330h170M60 470h150M300 520h130M-420 200h120M620 210h130"/></g><rect x="-1400" y="-9" width="3200" height="20" fill="#F2A85C"/><path d="M-1400-10H1800" stroke="' + O + '" stroke-width="5"/></g>';
+  }
+  // ================= 음식 5가지의 그림 =================
+  // 모든 음식은 가로세로 -150~150 안에 그린다. id="foodArt" 하나를 여러 장면에서 <use>로 불러 쓴다.
+  function starPath(R, r) { var d = '', i; for (i = 0; i < 10; i++) { var a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ' ' + (Math.sin(a) * q).toFixed(1); } return d + 'z'; }
+  function wavePath(R, h, n) { var d = '', i; for (i = 0; i < 90; i++) { var a = i * Math.PI / 45, q = R + h * Math.cos(a * n); d += (i ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ' ' + (Math.sin(a) * q).toFixed(1); } return d + 'z'; }
+  function blend(a, b, k) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * k); }).join() + ')'; }
+  function ln(c, w) { return ' stroke="' + (c || O) + '" stroke-width="' + (w || 4) + '" stroke-linejoin="round" stroke-linecap="round"'; }
+  var HEART = 'M0 34C-46 6-42-28-20-30-8-30 0-18 0-18S8-30 20-30C42-28 46 6 0 34z';
+
+  ING.strawberry = '<path d="M0 37C-26 22-39 0-31-15-23-28-8-24 0-18 8-24 23-28 31-15 39 0 26 22 0 37z" fill="#FF5367"' + ln('#9A1F33') + '/><g fill="#FFD9A0"><ellipse cx="-19" cy="-9" rx="2" ry="3"/><ellipse cx="20" cy="-9" rx="2" ry="3"/><ellipse cx="-13" cy="19" rx="2" ry="3"/><ellipse cx="13" cy="19" rx="2" ry="3"/><ellipse cx="0" cy="28" rx="2" ry="3"/></g><path d="M0-14L-20-20-12-29-16-38-3-33 3-43 7-32 18-36 13-27 21-19z" fill="#55B957"' + ln('#23622B', 3.5) + '/>' + face(0, 3, 1);
+  ING.cherry = '<path d="M2-10Q4-34 20-42" fill="none"' + ln('#4B7A2B', 6) + '/><path d="M14-36Q30-46 36-30 22-24 14-36z" fill="#6CC05A"' + ln('#2C6A2F', 3) + '/><circle cy="10" r="27" fill="#E93A4E"' + ln('#8A1526') + '/>' + gloss(-11, -5, 8, 4, -30) + face(0, 12, 1);
+  ING.blueberry = '<circle cy="3" r="30" fill="#6C82E8"' + ln('#2C3A86') + '/><path d="M-12-24L-5-19 0-27 5-19 12-24 9-13H-9z" fill="#4458B8"' + ln('#2C3A86', 3) + '/>' + gloss(-16, -10, 6, 4, -35) + face(0, 6, 1.05);
+  ING.choco = '<rect x="-30" y="-29" width="60" height="58" rx="15" fill="#B87443"' + ln('#5A2E14') + '/><rect x="-22" y="-21" width="44" height="42" rx="10" fill="#C98753"/>' + gloss(-13, -19, 9, 3.5, -10) + face(0, 1, 1);
+  ING.star = '<path d="' + starPath(38, 22) + '" fill="#FFD23E" stroke-width="13" stroke="#8A5A08" stroke-linejoin="round"/><path d="' + starPath(38, 22) + '" fill="#FFD23E" stroke-width="6" stroke="#FFD23E" stroke-linejoin="round"/>' + gloss(-14, -8, 6, 3, -30) + face(0, 3, 1);
+  ING.heart = '<path d="' + HEART + '" fill="#FF7FA3"' + ln('#A62B55') + '/>' + gloss(-20, -18, 7, 4, -35) + face(0, -2, 1);
+  ING.sprinkles = [[-19, -17, 30, '#FF6F91'], [15, -22, -35, '#5BB8F2'], [0, 0, 80, '#FFD23E'], [-20, 15, -20, '#6CCB6B'], [20, 13, 50, '#B58BF5']].map(function (s) { return '<rect x="-15" y="-6.5" width="30" height="13" rx="6.5" fill="' + s[3] + '"' + ln(O, 3) + ' transform="translate(' + s[0] + ' ' + s[1] + ') rotate(' + s[2] + ')"/>'; }).join('');
+  ING.flower = '<path d="' + wavePath(29, 7, 5) + '" fill="#FFF"' + ln('#A8618C') + '/><path d="' + wavePath(24, 6, 5) + '" fill="#FFC4DE"/><circle r="17" fill="#FFE27A"/>' + face(0, -2, .78);
+  ING.gummy = '<g fill="#7FD66B"' + ln('#2F7A35') + '><circle cx="-17" cy="-26" r="9"/><circle cx="17" cy="-26" r="9"/><ellipse cy="19" rx="23" ry="19"/><circle cy="-10" r="24"/></g><ellipse cy="23" rx="12" ry="9" fill="#B4F09F"/>' + gloss(-11, -24, 6, 3, -25) + face(0, -9, .95);
+  ING.nut = '<path d="M0-37C22-22 33 4 24 22 14 39-14 39-24 22-33 4-22-22 0-37z" fill="#D8995A"' + ln('#7A4315') + '/><path d="M-12-14Q-18 4-14 24M12-14Q18 4 14 24" fill="none"' + ln('#B87838', 3) + '/>' + face(0, 7, 1);
+
+  // 섞는 그릇에 넣는 재료
+  var MIX = {
+    egg: '<ellipse cy="2" rx="29" ry="36" fill="#FFF1DC"' + ln('#A87648') + '/>' + gloss(-12, -18, 6, 10, 25, .9) + face(0, 6, 1.05),
+    milk: '<path d="M-25-14L-15-38H15L25-14V36H-25z" fill="#fff"' + ln('#3C6E9A') + '/><path d="M-25-14H25" ' + ln('#3C6E9A', 3.5) + '/><rect x="-23" y="16" width="46" height="18" fill="#8FD0F5"/><rect x="-16" y="-46" width="32" height="10" rx="4" fill="#5BB8F2"' + ln('#3C6E9A', 3.5) + '/>' + face(0, 1, 1),
+    flour: '<path d="M-27-24Q0-34 27-24C36 4 36 24 29 35H-29C-36 24-36 4-27-24z" fill="#F4DDB8"' + ln('#8A6233') + '/><path d="M-27-24Q-20-42 0-40T27-24Q0-14-27-24z" fill="#fff"' + ln('#8A6233') + '/>' + face(0, 7, 1.05),
+    butter: '<path d="M-36-8L-20-24H36V12L22 28H-36z" fill="#FFE06A"' + ln('#96700C') + '/><path d="M-36-8H22L36-24M22-8V28" fill="none"' + ln('#96700C', 3.5) + '/>' + face(-7, 9, .95)
+  };
+  var INBOWL = {
+    egg: '<ellipse rx="34" ry="15" fill="#fff" opacity=".9"/><ellipse cy="-2" rx="17" ry="10" fill="#FFB52E"' + ln('#C97B10', 2.5) + '/><ellipse cx="-5" cy="-5" rx="5" ry="2.5" fill="#fff" opacity=".8"/>',
+    milk: '<ellipse rx="46" ry="16" fill="#fff"/><ellipse cx="14" cy="4" rx="24" ry="8" fill="#EAF6FF"/>',
+    flour: '<path d="M-42 9Q-20-30 0-30T42 9Q0 22-42 9z" fill="#FFF9EC"' + ln('#D9BE92', 2.5) + '/>',
+    butter: '<path d="M-22-4L-12-14H24V4L14 13H-22z" fill="#FFE06A"' + ln('#96700C', 2.5) + '/><path d="M-22-4H14L24-14M14-4V13" fill="none"' + ln('#96700C', 2.2) + '/>'
+  };
+  // 짤주머니: 끝(크림 나오는 곳)이 0,0
+  function bag(c) { return '<path d="M-13-24L-46-104Q0-128 46-104L13-24z" fill="#fff"' + ln(O, 4.5) + '/><path d="M-15-34L-38-90Q0-108 38-90L15-34z" fill="' + c + '"/><path d="M-46-104Q-30-140 0-128 30-142 46-104 0-126-46-104z" fill="#FFE3EC"' + ln(O, 4.5) + '/><path d="M-13-26H13L6 0H-6z" fill="#C9D6E2"' + ln() + '/>' + at(0, -66, 1.1, face(0, 0)); }
+  TOOL.icing = bag('#FF9DB8');
+  TOOL.spatula = '<path d="M20-24L64-92"' + ln(O, 21) + '/><path d="M20-24L64-92"' + ln('#FF7F66', 12) + '/><path d="M-34 16Q-40-4-20-22L6-42Q18-46 28-34T30-10L2 22Q-20 34-34 16z" fill="#E6EDF4"' + ln(O, 4.5) + '/><path d="M-30 14Q-34 0-18-12 0 6-4 18-18 26-30 14z" fill="#FFF4F7"' + ln('#E9A9BD', 3) + '/>';
+  TOOL.whisk = '<path d="M0-62V-138"' + ln(O, 22) + '/><path d="M0-62V-138"' + ln('#5BB8F2', 13) + '/><path d="M0-62C-44-30-34 14 0 14S44-30 0-62M0-62C-18-30-16 14 0 14S18-30 0-62" fill="none"' + ln(O, 9) + '/><path d="M0-62C-44-30-34 14 0 14S44-30 0-62M0-62C-18-30-16 14 0 14S18-30 0-62" fill="none"' + ln('#DCE6EE', 4) + '/>';
+  // 반죽 주전자: 주둥이 끝이 0,0
+  TOOL.jug = '<g transform="rotate(-24)"><path d="M112-58C160-70 160 16 104 6" fill="none"' + ln(O, 19) + '/><path d="M112-58C160-70 160 16 104 6" fill="none"' + ln('#FFA08A', 9) + '/><path d="M0 0L22-78H118L108 34Q104 46 90 46H40Q28 46 26 34L22 10z" fill="#FF7F66"' + ln(O, 5) + '/><path d="M10-34L22-78H118L116-56z" fill="#FFE7A8"' + ln(O, 4) + '/>' + at(68, -6, 1.5, face(0, 0)) + '</g>';
+
+  function maskTag(id, done) { return '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="-150" y="-150" width="300" height="300"><path class="paint" fill="none" stroke="#fff" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><circle class="fillall" r="' + (done ? 170 : 0) + '" fill="#fff"/></mask>'; }
+  function placed(list, s) { return list.map(function (t) { return at(t[1], t[2], s, ING[t[0]]); }).join(''); }
+
+  // ---------- 컵케이크 ----------
+  var CUP = 'M-74 22H74L56 118Q0 128-56 118z';
+  function creamLayer(i) {
+    var L = [[80, -8, 48], [62, -44, 44], [42, -76, 40]][i];
+    if (!L) return '<path d="M-24-74C-26-108-6-112 4-136 18-118 26-104 22-74z" fill="#FFB9CF"' + ln(O, 5) + '/>' + gloss(-6, -102, 4, 9, 20, .7);
+    return '<rect x="' + -L[0] + '" y="' + (L[1] - L[2] / 2) + '" width="' + L[0] * 2 + '" height="' + L[2] + '" rx="' + L[2] / 2 + '" fill="#FFB9CF"' + ln(O, 5) + ' transform="rotate(-5 0 ' + L[1] + ')"/><path d="M' + (-L[0] * .7) + ' ' + (L[1] + 12) + 'Q0 ' + (L[1] + 16) + ' ' + L[0] * .72 + ' ' + (L[1] + 1) + '" fill="none"' + ln('#F58FB0', 5) + '/>' + gloss(-L[0] * .5, L[1] - 7, L[0] * .24, 4.5, -8, .75);
+  }
+  function cupcakeArt(done) {
+    var cream = '', i; [2, 1, 0, 3].forEach(function (i) { cream = '<g id="cream' + i + '" transform="' + (done ? '' : 'scale(0)') + '">' + creamLayer(i) + '</g>' + cream; }); // 꼭대기(3)는 맨 뒤에 그려 밑선을 가린다
+    var st = ''; for (i = -3; i <= 3; i++) st += '<path d="M' + i * 20 + ' 24L' + i * 15.5 + ' 120"/>';
+    return '<clipPath id="cupClip"><path d="' + CUP + '"/></clipPath><g id="foodArt"><path d="' + CUP + '" fill="#E3F6FA"' + ln(O, 5) + '/><g clip-path="url(#cupClip)"><rect id="batter" x="-80" y="22" width="160" height="110" fill="#FFE0A0" transform="translate(0 ' + (done ? 0 : 104) + ')"/></g>' +
+      '<g id="dome" transform="' + (done ? '' : 'translate(0 26) scale(0)') + '"><path id="crust" d="M-78 28C-96-34 96-34 78 28Q0 46-78 28z" fill="' + (done ? '#E6A45C' : '#FFE0A0') + '"' + ln(O, 5) + '/>' + gloss(-36, 2, 15, 5, -20, .5) + '</g>' +
+      '<g id="paper" opacity="' + (done ? 1 : .3) + '"><path d="' + CUP + '" fill="#6CC9DC"/><g clip-path="url(#cupClip)" stroke="#A6E4EF" stroke-width="7">' + st + '</g></g><path d="' + CUP + '" fill="none"' + ln(O, 5) + '/>' + at(0, 72, 1.5, face(0, 0)) +
+      cream + '<g id="tops">' + (done ? placed([['strawberry', 0, -112], ['star', -36, -18], ['blueberry', 34, -26], ['heart', 0, -58]], .56) : '') + '</g></g>';
+  }
+
+  // ---------- 쿠키 ----------
+  var GRID = [[0, 0]], gi; for (gi = 0; gi < 5; gi++) GRID.push([+(Math.cos(gi * 1.2566 - 1.5708) * 93).toFixed(1), +(Math.sin(gi * 1.2566 - 1.5708) * 93).toFixed(1)]);
+  var SHAPES = {
+    star: ['<path d="' + starPath(41, 25) + '"/>', '#FFE27A'], heart: ['<path d="' + HEART + '" transform="scale(1.12)"/>', '#FF9DB8'],
+    bear: ['<circle cx="-23" cy="-24" r="13"/><circle cx="23" cy="-24" r="13"/><circle cy="4" r="33"/>', '#D7A3F0'], flower: ['<path d="' + wavePath(35, 5.5, 6) + '"/>', '#9ADDF5']
+  };
+  function cookie(s, i) { return '<g transform="translate(' + GRID[i] + ')"' + ln(O, 4.5) + '>' + SHAPES[s][0] + '</g>'; }
+  function icedCookie(s, i) { return '<g transform="translate(' + GRID[i] + ')"><g transform="scale(.8)" fill="' + SHAPES[s][1] + '"' + ln('#fff', 4) + '>' + SHAPES[s][0] + '</g>' + face(0, 1, .95) + '</g>'; }
+  function cookieArt(done) {
+    var s = ['bear', 'star', 'heart', 'flower', 'star', 'heart'];
+    return maskTag('mIce', done) + '<g id="foodArt"><g id="cookies" fill="' + (done ? '#E8AE66' : '#FBE0AC') + '">' + (done ? s.map(cookie).join('') : '') + '</g><g id="iced" mask="url(#mIce)">' + (done ? s.map(icedCookie).join('') : '') + '</g><g id="tops"></g></g>';
+  }
+
+  // ---------- 케이크 ----------
+  function cakeArt(done) {
+    var side = 'M-102-24V84Q-98 112 0 112T102 84V-24z', i, dots = '', drip = 'M-102-24', x = -102;
+    for (i = 0; i < 9; i++) dots += '<circle cx="' + (-92 + i * 23) + '" cy="' + (92 + Math.round(Math.sqrt(1 - Math.pow((i - 4) / 4.6, 2)) * 12)) + '" r="13" fill="#fff"' + ln('#E08FA9', 3.5) + '/>';
+    [34, 14, 42, 20, 46, 18].forEach(function (h) { drip += 'V' + (h - 10) + 'q0 13 11.3 13T' + (x + 22.6).toFixed(1) + ' ' + (h - 10) + 'V2q0-7 5.7-7T' + (x + 34).toFixed(1) + ' 2'; x += 34; });
+    drip += 'V-24z';
+    return maskTag('mCream', done) + '<clipPath id="cakeClip"><path d="' + side + '"/></clipPath><g id="foodArt"><g id="sponge"' + (done ? '' : ' transform="translate(0 100) scale(1 .74) translate(0 -100)"') + '><path id="crust" d="' + side + '" fill="' + (done ? '#F2BC6B' : '#FFE9B5') + '"' + ln(O, 5) + '/><g id="jam" clip-path="url(#cakeClip)" opacity="' + (done ? 1 : 0) + '"><path d="M-104 24Q0 56 104 24V40Q0 72-104 40z" fill="#FF6F86"/><path d="M-104 40Q0 72 104 40V48Q0 80-104 48z" fill="#FFF4E0"/></g><ellipse id="crust2" cy="-24" rx="102" ry="27" fill="' + (done ? '#F7CC85' : '#FFF1CC') + '"' + ln(O, 5) + '/></g>' +
+      '<g id="pan"' + (done ? ' display="none"' : '') + '><path d="M-112 14Q0 58 112 14L106 90Q100 120 0 120T-106 90z" fill="#AFC0CE"' + ln(O, 5) + '/><path d="M-112 14Q0 58 112 14" fill="none"' + ln('#DCE6EE', 5) + ' transform="translate(0 8)"/>' + at(0, 74, 1.7, face(0, 0)) + '</g>' +
+      '<g mask="url(#mCream)"><path d="' + side + '" fill="#FFF7F2"' + ln(O, 5) + '/><g clip-path="url(#cakeClip)"><path d="' + drip + '" fill="#FF9DB8"' + ln('#E06C90', 3.5) + '/></g><ellipse cy="-24" rx="102" ry="27" fill="#FFB9CF"' + ln(O, 5) + '/><ellipse cx="-34" cy="-34" rx="36" ry="7" fill="#fff" opacity=".6"/>' + dots + at(0, 68, 1.6, face(0, 0)) + '</g><g id="tops">' + (done ? placed([['strawberry', -56, -42], ['strawberry', 0, -34], ['strawberry', 56, -42]], .8) : '') + '</g></g>';
+  }
+  function stand() { return '<path d="M168 398L150 428H250L232 398z" fill="#8FD0E0"' + ln(O, 5) + '/><ellipse cx="200" cy="384" rx="172" ry="25" fill="' + O + '"/><ellipse cx="200" cy="378" rx="172" ry="25" fill="#C9F0F7"' + ln(O, 5) + '/>'; }
+
+  // ---------- 도넛 ----------
+  function circ(r) { return 'M' + -r + ' 0A' + r + ' ' + r + ' 0 1 0 ' + r + ' 0A' + r + ' ' + r + ' 0 1 0 ' + -r + ' 0z'; }
+  function donutArt(done) {
+    return '<g id="foodArt"><g id="ringG"><path id="crust" fill-rule="evenodd" d="' + circ(112) + (done ? circ(34) : '') + '" fill="' + (done ? '#E0994E' : '#FCE5B8') + '"' + ln(O, 5) + '/><path id="ringLine" d="' + circ(103) + '" fill="none" stroke="#fff" stroke-width="6" opacity=".45" stroke-dasharray="120 70 60 90"/></g>' +
+      '<g id="glaze" opacity="' + (done ? 1 : 0) + '"><path id="glazeC" fill-rule="evenodd" d="' + wavePath(91, 5, 11) + wavePath(45, 3, 7) + '" fill="#FF9DB8"' + ln(O, 4) + '/><path d="M-66-38A76 76 0 0 1-16-74" fill="none"' + ln('#fff', 9) + ' opacity=".7"/></g><g id="donutFace">' + at(0, 72, 1.35, face(0, 0)) + '</g><g id="tops">' + (done ? placed([['sprinkles', -66, 6], ['sprinkles', 62, -12], ['star', 0, -68], ['heart', 52, 48]], .55) : '') + '</g></g>';
+  }
+
+  // 배고픈 친구 머리 위에 떠오르는 작은 그림
+  var ICON = {
+    pizza: '<path d="M-13-7Q0-13 13-7L0 13z" fill="#FFD75E" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/><circle cx="-3" cy="-3" r="3" fill="#EF5B43"/><circle cx="4" cy="1" r="2.4" fill="#EF5B43"/>',
+    cupcake: '<path d="M-10 2H10L7 14H-7z" fill="#6CC9DC"' + ln(O, 2.8) + '/><path d="M-12 2Q-14-8 0-13 14-8 12 2z" fill="#FFB9CF"' + ln(O, 2.8) + '/>',
+    cookie: '<circle r="13" fill="#E8AE66"' + ln(O, 2.8) + '/><circle cx="-4" cy="-4" r="2.6" fill="#7A4315"/><circle cx="5" cy="-1" r="2.6" fill="#7A4315"/><circle cx="-2" cy="6" r="2.6" fill="#7A4315"/>',
+    cake: '<path d="M-13-2L10-10 13-2V11H-13z" fill="#FFF4E0"' + ln(O, 2.8) + '/><path d="M-13 4H13" stroke="#FF6F86" stroke-width="4"/><circle cx="4" cy="-9" r="4" fill="#FF5367"/>',
+    donut: '<path fill-rule="evenodd" d="' + circ(13) + circ(4) + '" fill="#FF9DB8"' + ln(O, 2.8) + '/>'
+  };
+  // ================= 소리 (파일 없이 만들어 내는 효과음) =================
+  var audio = null, soundOn = true;
+  function tone(f, delay, dur, type, vol, slide) {
+    if (!soundOn) return;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!audio) audio = new AC(); if (audio.state === 'suspended') audio.resume();
+    var t = audio.currentTime + (delay || 0), o = audio.createOscillator(), g = audio.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .15, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + .03);
+  }
+  var SND = {
+    pop: function () { tone(520, 0, .11, 'sine', .2, 900); },
+    rub: function () { tone(230 + Math.random() * 60, 0, .07, 'triangle', .06); },
+    back: function () { tone(320, 0, .16, 'sine', .12, 190); },
+    ding: function () { tone(988, 0, .3, 'sine', .16); tone(1319, .11, .4, 'sine', .14); },
+    nom: function () { [0, .13, .26].forEach(function (d) { tone(300, d, .08, 'square', .05, 170); }); tone(660, .4, .16, 'sine', .14, 990); },
+    full: function () { tone(260, 0, .3, 'triangle', .14, 170); },
+    tada: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * .1, .28, 'triangle', .15); }); }
+  };
+
+  // ================= 바탕 =================
+  var stage = document.getElementById('cookStage'), svg = document.getElementById('cookSvg'), NS = 'http://www.w3.org/2000/svg';
+  var scene = document.getElementById('cookScene'), fx = document.getElementById('cookFx'), say = document.getElementById('cookSay'), home = document.getElementById('cookHome');
+  function $(id) { return document.getElementById(id); }
+  function pos(n, x, y, s, r) { n.setAttribute('transform', 'translate(' + x + ' ' + y + ')' + (s != null ? ' scale(' + s + ')' : '') + (r ? ' rotate(' + r + ')' : '')); }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function make(html, parent) { var g = document.createElementNS(NS, 'g'); g.innerHTML = html; (parent || fx).appendChild(g); return g; }
+  var cur = {}, epoch = 0, timers = [];
+  function later(fn, ms) { var e = epoch; timers.push(setTimeout(function () { if (e === epoch) fn(); }, ms)); }
+  // 시간에 따라 값을 0에서 1로 바꿔 준다. 화면(장면)이 바뀌면 저절로 멈춘다.
+  function tween(ms, step, done) {
+    var e = epoch, t0 = null;
+    requestAnimationFrame(function f(t) {
+      if (e !== epoch) return; if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / ms); step(k < 1 ? 1 - Math.pow(1 - k, 3) : 1, k);
+      if (k < 1) requestAnimationFrame(f); else if (done) done();
+    });
+  }
+  function talk(text) {
+    var w = Math.min(238, text.length * 17 + 40);
+    say.innerHTML = '<g class="a-pop"><rect x="' + (200 - w / 2) + '" y="16" width="' + w + '" height="46" rx="23" fill="#fff" stroke="' + O + '" stroke-width="4"/><text x="200" y="46" font-size="' + (text.length > 12 ? 17 : 19) + '">' + text + '</text></g>';
+  }
+  function stars(x, y, n, colors) {
+    for (var i = 0; i < n; i++) (function () {
+      var a = Math.random() * 6.28, d = 34 + Math.random() * 46, c = colors[i % colors.length];
+      var g = make('<path d="M0-10L3-3 10-2 5 3 6 10 0 6-6 10-5 3-10-2-3-3z" fill="' + c + '" stroke="' + O + '" stroke-width="1.8" stroke-linejoin="round"/>');
+      var e = epoch, t0 = performance.now();
+      (function f(t) { var k = (t - t0) / 620; if (k >= 1 || e !== epoch) { g.remove(); return; } k = Math.max(0, k); pos(g, x + Math.cos(a) * d * k, y + Math.sin(a) * d * k + 26 * k * k, (1 - k) * 1.2 + .1, k * 200); requestAnimationFrame(f); })(t0);
+    })();
+  }
+  function hearts(x, y) {
+    for (var i = 0; i < 4; i++) (function (i) {
+      var g = make('<path d="M0 10C-18-3-13-15-5-14-1-14 0-9 0-9S1-14 5-14C13-15 18-3 0 10z" fill="#FF5F7E" stroke="' + O + '" stroke-width="2.5"/>'); pos(g, x, y, 0);
+      var e = epoch, t0 = performance.now() + i * 130;
+      (function f(t) { var k = (t - t0) / 1100; if (k >= 1 || e !== epoch) { g.remove(); return; } if (k > 0) { pos(g, x + (i - 1.5) * 24 + Math.sin(k * 7 + i) * 6, y - 74 * k, Math.min(1, k * 5) * 1.1); g.setAttribute('opacity', Math.min(1, (1 - k) * 2.5)); } requestAnimationFrame(f); })(t0);
+    })(i);
+  }
+  function confetti() {
+    var c = ['#FF7F66', '#FFD23E', '#6CCB6B', '#5BB8F2', '#C79BFF'];
+    for (var i = 0; i < 46; i++) (function (i) {
+      var x = -120 + Math.random() * 640, g = make('<rect x="-6" y="-4" width="12" height="8" rx="2.5" fill="' + c[i % 5] + '"/>'), t0 = performance.now() + Math.random() * 700, e = epoch, sp = 1700 + Math.random() * 900; pos(g, x, -40);
+      (function f(t) { var k = (t - t0) / sp; if (k >= 1 || e !== epoch) { g.remove(); return; } if (k > 0) pos(g, x + Math.sin(k * 9 + i) * 18, -40 + 720 * k, 1, k * 700); requestAnimationFrame(f); })(t0);
+    })(i);
+  }
+  // 어떻게 하는지 보여 주는 손. 아이가 만지면 사라지고, 한참 가만히 있으면 다시 나온다.
+  var hint = { pts: null, g: null, at: 0 };
+  function hintSet(pts, wait) { hintHide(); hint.pts = pts; hint.at = performance.now() + (wait || 700); }
+  function hintHide() { if (hint.g) { hint.g.remove(); hint.g = null; } hint.at = performance.now() + 4500; }
+  (function loop(t) {
+    if (hint.pts && !dragging && t > hint.at) {
+      if (!hint.g) hint.g = make(hand());
+      var n = hint.pts.length - 1, k = ((t - hint.at) % (n * 700 + 700)) / 700, i = Math.min(n - 1, Math.floor(k)), q = Math.min(1, k - i), a = hint.pts[i], b = hint.pts[i + 1]; q = q * q * (3 - 2 * q);
+      pos(hint.g, a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, 1.05); hint.g.setAttribute('opacity', k > n + .55 ? 0 : 1);
+    }
+    requestAnimationFrame(loop);
+  })(0);
+
+  // 화면이 바뀔 때까지 매 순간 불러 준다. dt는 지난 시간(초)
+  function every(fn) { var e = epoch, t0 = null; requestAnimationFrame(function f(t) { if (e !== epoch) return; fn(Math.min(.05, t0 === null ? 0 : (t - t0) / 1000), t); t0 = t; requestAnimationFrame(f); }); }
+  function go(next, counterY) {
+    epoch++; timers.forEach(clearTimeout); timers = []; dragging = false; pid = null; hint.pts = null; hintHide(); fx.innerHTML = ''; say.innerHTML = '';
+    $('counter').style.transform = 'translateY(' + counterY + 'px)'; home.hidden = next === pick; cur = {}; scene.innerHTML = ''; next();
+  }
+  var dragging = false, pid = null;
+  function pt(e) { var m = svg.getScreenCTM(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return { x: p.x, y: p.y, t: e.target }; }
+  svg.addEventListener('pointerdown', function (e) {
+    if (pid !== null || (e.pointerType === 'mouse' && e.button)) return;
+    e.preventDefault(); hintHide(); if (!cur.down) return;
+    if (cur.down(pt(e)) !== false) { dragging = true; pid = e.pointerId; try { svg.setPointerCapture(pid); } catch (x) {} }
+  });
+  svg.addEventListener('pointermove', function (e) { if (dragging && e.pointerId === pid && cur.move) cur.move(pt(e)); });
+  function end(cancel) { return function (e) { if (e.pointerId !== pid) return; var was = dragging; dragging = false; pid = null; hintHide(); if (was && cur.up) cur.up(pt(e), cancel); }; }
+  svg.addEventListener('pointerup', end(false)); svg.addEventListener('pointercancel', end(true));
+  function button(id, x, y, inner, color, label) { return '<g id="' + id + '" class="tapme" tabindex="0" role="button" aria-label="' + label + '" transform="translate(' + x + ' ' + y + ')"><circle class="ring" r="52" fill="none" stroke="#fff" stroke-width="8" opacity="0"/><g class="a-pulse"><circle cy="5" r="41" fill="' + O + '"/><circle r="41" fill="' + color + '" stroke="' + O + '" stroke-width="5"/>' + gloss(-12, -26, 14, 5, -18, .6) + inner + '</g></g>'; }
+  // 브라우저의 click은 손가락이 조금만 밀려도 안 눌린다. 60px까지는 밀려도 눌린 것으로 친다.
+  // wait: 버튼이 나타난 직후 잠깐은 무시한다(앞 화면을 연타하던 손가락이 새 버튼을 누르지 않게).
+  function press(id, fn, wait) {
+    var b = $(id), used = false, born = performance.now();
+    function run() { if (used) return; used = true; SND.pop(); fn(); }
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); if ((e.pointerType === 'mouse' && e.button) || pid !== null || performance.now() - born < (wait || 300)) return;
+      function off() { window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', no); }
+      function up(u) { if (u.pointerId !== e.pointerId) return; off(); if (b.isConnected && Math.hypot(u.clientX - e.clientX, u.clientY - e.clientY) < 60) run(); }
+      function no(u) { if (u.pointerId === e.pointerId) off(); }
+      window.addEventListener('pointerup', up); window.addEventListener('pointercancel', no); });
+    b.addEventListener('click', function (e) { if (e.detail === 0) run(); }); // 화면 읽기 프로그램용
+    b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } });
+  }
+  // 아이폰은 손가락을 뗄 때만 소리를 켤 수 있다
+  document.addEventListener('pointerup', function () { if (audio && audio.state === 'suspended') audio.resume(); });
+
+  // ================= 음식 정보와 순서표 =================
+  var P = { x: 200, y: 250 }, Z = 1.26; // Z: 음식을 화면에 얼마나 크게 그릴지
+  var F = null, step = 0;               // F: 지금 만드는 음식, step: 몇 번째 장면인지
+  function shadow(cy, rx, ry) { return '<ellipse cx="200" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + O + '" opacity=".18"/>'; }
+  var WOOD = shadow(262, 188, 184) + '<circle cx="200" cy="250" r="183" fill="#E9A15A" stroke="' + O + '" stroke-width="5"/><circle cx="200" cy="250" r="174" fill="none" stroke="#F6C283" stroke-width="5"/>';
+  var TRAY = shadow(264, 188, 182) + '<rect x="17" y="70" width="366" height="360" rx="70" fill="#AFC0CE" stroke="' + O + '" stroke-width="5"/><rect x="31" y="84" width="338" height="332" rx="58" fill="#C6D4DF"/>';
+  var DISH = shadow(262, 184, 180) + '<circle cx="200" cy="250" r="180" fill="#fff" stroke="' + O + '" stroke-width="5"/><circle cx="200" cy="250" r="158" fill="none" stroke="#D9EEF4" stroke-width="7"/>';
+  function inCircle(R) { return { rand: function () { var t = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R; return [Math.cos(t) * r, Math.sin(t) * r]; }, fit: function (x, y) { var r = Math.hypot(x, y); return r > R ? [x * R / r, y * R / r] : [x, y]; } }; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function nearCookie(x, y) { return GRID.reduce(function (b, c) { return Math.hypot(c[0] - x, c[1] - y) < Math.hypot(b[0] - x, b[1] - y) ? c : b; }); }
+  var ROUND = inCircle(86);
+  // 오븐에 넣을 때 음식 밑에 까는 판. 반죽 색이 식탁 색과 비슷해서 판이 없으면 잘 안 보인다.
+  var PAN = '<circle r="147" fill="#8296A8" stroke="' + O + '" stroke-width="5"/><circle r="137" fill="none" stroke="#AFC0CE" stroke-width="6"/>';
+  var SHEET = '<rect x="-147" y="-142" width="294" height="284" rx="52" fill="#8296A8" stroke="' + O + '" stroke-width="5"/><rect x="-136" y="-131" width="272" height="262" rx="43" fill="#93A6B7" stroke="#AFC0CE" stroke-width="5"/>';
+  // steps: [장면, 식탁 높이]를 차례대로. 메뉴를 더 만들고 싶으면 여기에 한 덩어리를 더하면 된다.
+  // ts: 장식 크기, rand: 비어 있는 아무 자리, fit: 음식 밖에 놓으면 안쪽으로 당기기, cut: 먹일 때 나누는 방법
+  var FOOD = {
+    pizza: { name: 'Pizza', art: pizzaArt, pan: PAN, board: WOOD, ts: .84, rand: ROUND.rand, fit: ROUND.fit, cut: 'wedge', hot: true, ovenT: 'translate(0 38) scale(.62 .54)', raw: 'scale(.88)',
+      tops: ['pepperoni', 'mushroom', 'olive', 'pepper', 'pineapple'], steps: [[roll, 104], [sauce, 104], [cheese, 104], [toppings, 104], [toOven, 452], [feed, 352]],
+      bake: function (k) { $('crust').setAttribute('fill', blend([251, 224, 172], [226, 146, 62], k)); $('brown').setAttribute('opacity', .75 * k); $('toast').setAttribute('opacity', .1 * k); $('bubbles').setAttribute('opacity', k < 1 ? 1 : 0); } },
+    cupcake: { name: 'Cupcake', art: cupcakeArt, board: shadow(404, 130, 22) + '<ellipse cx="200" cy="398" rx="128" ry="22" fill="#fff" stroke="' + O + '" stroke-width="5"/>', ts: .56, cut: 'copy', ovenT: 'translate(0 4) scale(.66)', raw: 'translate(0 -42)',
+      rand: function () { var y = -98 + Math.random() * 100; return this.fit((Math.random() * 2 - 1) * 80, y); },
+      fit: function (x, y) { y = clamp(y, -112, 4); var w = 12 + 54 * (y + 112) / 116; return [clamp(x, -w, w), y]; },
+      tops: ['strawberry', 'cherry', 'star', 'choco', 'blueberry'], steps: [[pour, 104], [toOven, 452], [swirl, 104], [toppings, 104], [feed, 352]],
+      bake: function (k) { $('dome').setAttribute('transform', 'translate(0 26) scale(' + (.94 + .06 * k) + ' ' + (.22 + .78 * k) + ') translate(0 -26)'); $('crust').setAttribute('fill', blend([255, 224, 160], [230, 164, 92], k)); } },
+    cookie: { name: 'Cookies', art: cookieArt, pan: SHEET, board: TRAY, ts: .42, cut: 'round', ovenT: 'translate(0 36) scale(.66 .5)', raw: 'scale(.88)',
+      rand: function () { var c = GRID[Math.floor(Math.random() * 6)], q = ROUND.rand(); return [c[0] + q[0] * .25, c[1] + q[1] * .25]; },
+      fit: function (x, y) { var c = nearCookie(x, y), dx = x - c[0], dy = y - c[1], r = Math.hypot(dx, dy) || 1, m = Math.min(1, 22 / r); return [c[0] + dx * m, c[1] + dy * m]; },
+      tops: ['choco', 'star', 'heart', 'gummy', 'sprinkles'], steps: [[roll, 104], [stamp, 104], [toOven, 452], [icing, 104], [toppings, 104], [feed, 352]],
+      bake: function (k) { $('cookies').setAttribute('fill', blend([251, 224, 172], [232, 174, 102], k)); } },
+    cake: { name: 'Cake', art: cakeArt, board: stand(), ts: .62, cut: 'strip', ovenT: 'translate(0 2) scale(.66)', raw: 'translate(0 -30)',
+      rand: function () { return Math.random() < .45 ? this.fit((Math.random() * 2 - 1) * 80, -32) : [(Math.random() * 2 - 1) * 82, 12 + Math.random() * 62]; },
+      fit: function (x, y) { return [clamp(x, -84, 84), clamp(y, -42, 82)]; },
+      tops: ['strawberry', 'blueberry', 'choco', 'flower', 'star'], steps: [[mix, 104], [toOven, 452], [cream, 104], [toppings, 104], [candles, 104], [feed, 352]],
+      bake: function (k) { $('sponge').setAttribute('transform', 'translate(0 100) scale(1 ' + (.74 + .26 * k) + ') translate(0 -100)'); $('crust').setAttribute('fill', blend([255, 233, 181], [242, 188, 107], k)); $('crust2').setAttribute('fill', blend([255, 241, 204], [247, 204, 133], k)); },
+      baked: function () { $('pan').remove(); $('jam').setAttribute('opacity', 1); } },
+    donut: { name: 'Donut', art: donutArt, board: DISH, ts: .55, cut: 'copy', raw: '',
+      rand: function () { var t = Math.random() * 6.283, r = 54 + Math.random() * 30; return [Math.cos(t) * r, Math.sin(t) * r]; },
+      fit: function (x, y) { var r = Math.hypot(x, y), m; if (r < 1) return [0, -66]; m = clamp(r, 54, 84) / r; return [x * m, y * m]; },
+      tops: ['sprinkles', 'star', 'heart', 'nut', 'choco'], steps: [[poke, 104], [fry, 104], [dip, 104], [toppings, 104], [feed, 352]] }
+  };
+  function start(id) { F = FOOD[id]; F.icon = ICON[id]; step = -1; $('cookDefs').innerHTML = '<clipPath id="pinClip"><rect x="-110" y="-27" width="220" height="54" rx="18"/></clipPath>' + F.art(false); next(); }
+  function next() { var s = F.steps[++step]; go(s[0], s[1]); }
+  function foodUse(t) { return '<use href="#foodArt" transform="' + (t || 'translate(' + P.x + ' ' + P.y + ') scale(' + Z + ')') + '"/>'; }
+  function onPan(t) { return '<g transform="' + (t || 'scale(1)') + '">' + (F.pan || '') + '<use href="#foodArt"/></g>'; }
+  function board(s) { return F.board + foodUse() + (s || ''); }
+  function cheer(text, ms) { hint.pts = null; SND.ding(); talk(text); stars(P.x, P.y, 16, ['#FFD23E', '#FF8590', '#fff']); later(next, ms || 1050); }
+
+  // ================= 그림을 사진으로 바꾸기 =================
+  // 장식이 수십 개면 매 순간 다시 그리느라 느려진다. 다 만든 그림을 사진 한 장으로 바꿔 둔다.
+  // 사진 만들기에 실패하면 아무것도 바꾸지 않고 원래 그림을 그대로 쓴다.
+  function photo(defs, html, px, done) {
+    var img = new Image(), size = 'x="-150" y="-150" width="300" height="300"';
+    img.onload = function () {
+      try {
+        var c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(img, 0, 0, px, px);
+        var url = c.toDataURL('image/png'), ready = new Image(); ready.onload = function () { done('<image href="' + url + '" ' + size + '/>'); }; ready.src = url;
+      } catch (e) { /* 원래 그림 유지 */ }
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="-150 -150 300 300"><defs>' + defs + '</defs>' + html + '</svg>');
+  }
+  function flatten(id) { var el = $(id), old = el.innerHTML; photo($('cookDefs').innerHTML, old, 900, function (image) { if (el.isConnected && el.innerHTML === old) el.innerHTML = image; }); }
+
+  // ================= 장면: 고르기 =================
+  var MENU = {}, CARDS = [['pizza', 72, 392], ['cupcake', 200, 392], ['cookie', 328, 392], ['cake', 98, 536], ['donut', 302, 536]]; // 아래 가운데는 비워 둔다: 바로 앞 화면의 "또 만들기" 버튼 자리라서 연타하면 잘못 눌린다
+  function pick() {
+    talk('What shall we make?');
+    scene.innerHTML = at(200, 192, .98, chef()) + CARDS.map(function (c, i) {
+      return '<g id="pick_' + c[0] + '" class="tapme" tabindex="0" role="button" aria-label="Make ' + FOOD[c[0]].name + '" transform="translate(' + c[1] + ' ' + c[2] + ')"><rect class="ring" x="-67" y="-73" width="134" height="150" rx="30" fill="none" stroke="#4BA3E8" stroke-width="7" opacity="0"/><g class="a-bob" style="animation-delay:' + -i * .5 + 's"><rect x="-58" y="-58" width="116" height="130" rx="24" fill="' + O + '"/><rect x="-58" y="-64" width="116" height="130" rx="24" fill="#fff" stroke="' + O + '" stroke-width="5"/><g id="menu_' + c[0] + '" transform="translate(0 -14) scale(.34)"></g><text y="54" font-size="20">' + FOOD[c[0]].name + '</text></g></g>';
+    }).join('');
+    CARDS.forEach(function (c) {
+      var id = c[0], box = $('menu_' + id);
+      if (MENU[id]) box.innerHTML = MENU[id];
+      else { // 처음 한 번만 완성품을 그리고, 그 뒤로는 사진을 쓴다
+        var art = FOOD[id].art(true).replace(/id="([^"]+)"/g, 'id="' + id + '_$1"').replace(/url\(#/g, 'url(#' + id + '_');
+        box.innerHTML = art; photo('', art, 420, function (image) { MENU[id] = image; if (box.isConnected) box.innerHTML = image; });
+      }
+      press('pick_' + id, function () { start(id); }, 500);
+    });
+  }
+
+  // ================= 장면: 밀대로 밀기 (피자·쿠키) =================
+  function roll() {
+    talk('Roll it up and down!');
+    scene.innerHTML = '<ellipse cx="200" cy="338" rx="172" ry="168" fill="#fff" opacity=".6"/><g id="dough"><path d="' + DOUGH + '" fill="#FBE0AC" stroke="' + O + '" stroke-width="5" vector-effect="non-scaling-stroke"/>' + gloss(-50, -84, 34, 13, -30, .6) + '<g id="doughFace">' + at(0, 14, 3, face(0, 0)) + '</g></g><g id="pin" class="grab" transform="translate(200 500)">' + pin() + '</g>';
+    var c = { x: 200, y: 330 }, amount = 0, y = 500, last = 0, lines = 0, busy = false, rub = 0, moved = 0, rolls = 0;
+    function draw() { var k = .5 + .76 * Math.min(1, amount), w = 1 + Math.sin(amount * 40) * .025; $('dough').setAttribute('transform', 'translate(200 ' + c.y + ') scale(' + k * w + ' ' + k / w + ')'); $('doughFace').setAttribute('opacity', Math.max(0, Math.min(1, (1 - amount) * 3))); pos($('pin'), 200, y); $('pinLines').setAttribute('transform', 'translate(0 ' + (lines % 30) + ')'); }
+    draw(); hintSet([[250, 480], [250, 230], [250, 430], [250, 230], [250, 480]]);
+    cur.down = function (p) { if (busy) return false; last = p.y; moved = 0; SND.pop(); };
+    cur.up = function () { // 톡 누르기만 해도 밀대가 한 번 쓱 다녀온다
+      if (busy || moved > 16) return; var y0 = y, to = y0 > 330 ? 250 : 410, id = ++rolls; tween(300, function (_, k) { if (id !== rolls || busy) return; shove(y0 + (to - y0) * Math.sin(k * 3.14) - y); }); };
+    cur.move = function (p) {
+      if (busy) return; var dy = p.y - last; last = p.y; moved += Math.abs(dy); rolls++; shove(dy);
+    };
+    function shove(dy) {
+      var ny = Math.max(150, Math.min(530, y + dy)), real = ny - y; y = ny; lines += real;
+      if (Math.abs(y - c.y) < 70 + 90 * amount) { amount += Math.abs(real) / 1050; rub += Math.abs(real); if (rub > 46) { rub = 0; SND.rub(); } }
+      draw();
+      if (amount >= 1) { amount = 1; busy = true; hint.pts = null; draw(); SND.ding(); talk('It’s wider!'); stars(200, 330, 14, ['#FFD23E', '#FF8590', '#fff']); var y0 = y; tween(500, function (k) { y = y0 + (720 - y0) * k; draw(); }); later(next, 950); }
+    }
+  }
+
+  // ================= 장면: 문질러 칠하기 (소스·치즈·아이싱·크림) =================
+  // inside(x, y): 칠해야 하는 자리인지. 그 자리에만 점을 깔고 센다.
+  function painter(kind, maskId, words, inside) {
+    {
+      talk(words);
+      scene.innerHTML = board() + '<ellipse cx="200" cy="578" rx="70" ry="17" fill="' + O + '" opacity=".18"/><g id="tool" class="grab">' + TOOL[kind] + '</g>';
+      var tool = $('tool'), mask = $(maskId), path = mask.querySelector('.paint'), all = mask.querySelector('.fillall'), d = '', T = { x: 200, y: 545 }, tp = { x: 200, y: 545 }, busy = false, prev = null, rub = 0, a, r;
+      // 피자 위에 보이지 않는 점을 깔아 두고, 붓이 지나간 점의 비율로 얼마나 칠했는지 센다.
+      var dots = []; for (a = -130; a <= 130; a += 13) for (r = -130; r <= 130; r += 13) if (inside(a, r)) dots.push([a, r, 0]);
+      pos(tool, T.x, T.y, 1.15); hintSet([[200, 530], [130, 210], [260, 230], [140, 300], [260, 330]]);
+      function brush(p) {
+        var x = (p.x - P.x) / Z, y = (p.y - P.y) / Z, i, n = 0, steps, s;
+        if (Math.hypot(x, y) > 146) { prev = null; return; }
+        d += (prev ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + (prev ? '' : 'l.1 0'); path.setAttribute('d', d);
+        steps = prev ? Math.ceil(Math.hypot(x - prev.x, y - prev.y) / 14) : 1; var o = prev || { x: x, y: y };
+        for (s = 1; s <= steps; s++) for (i = 0; i < dots.length; i++) if (!dots[i][2]) { a = o.x + (x - o.x) * s / steps - dots[i][0]; r = o.y + (y - o.y) * s / steps - dots[i][1]; if (a * a + r * r < 1090) dots[i][2] = 1; }
+        rub += prev ? Math.hypot(x - prev.x, y - prev.y) : 0; prev = { x: x, y: y };
+        if (rub > 40) { rub = 0; SND.rub(); if (kind === 'cheese') sprinkle(p); }
+        for (i = 0; i < dots.length; i++) n += dots[i][2];
+        if (n / dots.length >= .9) finish();
+      }
+      function sprinkle(p) { for (var i = 0; i < 3; i++) (function (i) { var g = make('<rect x="-9" y="-3" width="18" height="6" rx="3" fill="#FFE887" stroke="#D99C1E" stroke-width="1.5"/>'), x = p.x + (i - 1) * 16, r = Math.random() * 180; tween(260, function (k) { pos(g, x, p.y - 8 + 34 * k, 1, r); if (k === 1) g.remove(); }); })(i); }
+      function finish() { busy = true; hint.pts = null; SND.ding(); talk('Great job!'); tween(420, function (k) { all.setAttribute('r', 170 * k); }); stars(P.x, P.y, 16, ['#FFD23E', '#FF8590', '#fff']); var f = { x: tp.x, y: tp.y }; tween(500, function (k) { pos(tool, f.x, f.y + 520 * k, 1.15); }); later(next, 950); }
+      cur.down = function (p) { if (busy) return false; SND.pop(); prev = null; cur.move(p); };
+      cur.move = function (p) { if (busy) return; tp = { x: p.x, y: p.y }; pos(tool, p.x, p.y, 1.15); brush(p); };
+      cur.up = function () { if (busy) return; prev = null; var f = tp; tp = T; tween(260, function (k) { pos(tool, f.x + (T.x - f.x) * k, f.y + (T.y - f.y) * k, 1.15); }); };
+    }
+  }
+  function sauce() { painter('sauce', 'mSauce', 'Spread the sauce!', function (x, y) { return x * x + y * y <= 9800; }); }
+  function cheese() { painter('cheese', 'mCheese', 'Sprinkle on cheese!', function (x, y) { return x * x + y * y <= 9800; }); }
+  function icing() { painter('icing', 'mIce', 'Make it colorful!', function (x, y) { var c = nearCookie(x, y); return Math.hypot(x - c[0], y - c[1]) < 27; }); }
+  function cream() { painter('spatula', 'mCream', 'Spread the cream!', function (x, y) { return Math.abs(x) < 96 && y > -44 && y < 100; }); }
+
+  // ================= 재료 쟁반: 끌어서 놓기 + 톡 누르기 =================
+  function trayHtml(ids, spots, art, s) {
+    return '<g class="traybox"><rect x="14" y="440" width="372" height="176" rx="34" fill="#fff" stroke="' + O + '" stroke-width="5"/><rect x="24" y="449" width="352" height="158" rx="26" fill="#E3F6FA"/></g>' +
+      ids.map(function (id, i) { return '<g class="grab" data-ing="' + id + '" transform="translate(' + spots[i] + ')"><circle r="46" fill="transparent"/><g class="a-bob" style="animation-delay:' + -i * .5 + 's">' + at(0, 0, s, art(id)) + '</g></g>'; }).join('');
+  }
+  // o.tap(id, 자리): 톡 눌렀을 때 / o.drop(id, 점): 끌어다 놓았을 때, 못 놓으면 false / o.board(마지막 재료, 점): 음식을 직접 눌렀을 때
+  function trayPlay(ids, spots, art, o) {
+    var held = null, ghost = null, start, from, last = null;
+    cur.down = function (p) {
+      var g = p.t.closest && p.t.closest('[data-ing]');
+      if (!g) { if (last && o.board) o.board(last, p); return false; }
+      held = last = g.dataset.ing; start = spots[ids.indexOf(held)]; from = p; ghost = make(art(held)); pos(ghost, p.x, p.y - 8, 1.25);
+    };
+    cur.move = function (p) { pos(ghost, p.x, p.y - 8, 1.25); };
+    cur.up = function (p, cancel) {
+      var g = ghost, s = start; ghost = null;
+      if (!cancel && dist(p, from) < 16) { g.remove(); o.tap(held, s); return; }
+      if (!cancel && o.drop(held, { x: p.x, y: p.y - 8 }) !== false) { g.remove(); return; }
+      SND.back(); tween(300, function (k) { pos(g, p.x + (s[0] - p.x) * k, p.y - 8 + (s[1] - p.y + 8) * k, 1.25 - .29 * k); if (k === 1) g.remove(); });
+    };
+  }
+  // 재료가 폴짝 뛰어 (x, y)로 간다
+  function hop(html, a, x, y, s, done) { var g = make(html); tween(300, function (_, k) { pos(g, a[0] + (x - a[0]) * k, a[1] + (y - a[1]) * k - Math.sin(k * 3.14) * 50, 1.2 + (s - 1.2) * k); }, function () { g.remove(); done(); }); }
+
+  // ================= 장면: 장식 올리기 (모든 메뉴) =================
+  function toppings() {
+    talk('Add what you like!');
+    var ids = F.tops, spots = [[72, 486], [200, 486], [328, 486], [72, 571], [200, 571]], MAX = 60, count = 0, put = [], art = function (id) { return ING[id]; };
+    scene.innerHTML = board() + trayHtml(ids, spots, art, .96) + '<g id="nextSlot"></g>';
+    hintSet([[72, 486], [170, 230]]);
+    function showNext() { $('nextSlot').innerHTML = button('nextBtn', 328, 567, '<path d="M-17 1L-5 14 18-13" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>', '#47B45A', 'Done adding toppings'); press('nextBtn', next); }
+    // 음식 위 (x, y)에 장식 하나를 놓는다
+    function drop(id, x, y) {
+      var q = F.fit(x, y); $('tops').insertAdjacentHTML('beforeend', at(q[0].toFixed(1), q[1].toFixed(1), F.ts, ING[id].replace(/a-blink/g, '')));
+      put.push(q); SND.pop(); stars(P.x + q[0] * Z, P.y + q[1] * Z, 6, ['#FFD23E', '#fff', '#FF8590']);
+    }
+    function room() {
+      if (count >= MAX) { SND.back(); talk('All full!'); return false; }
+      count++; hint.pts = null; if (count === 1) { showNext(); talk('Want to add more?'); } return true;
+    }
+    // 톡 누르기만 했을 때 갈 자리: 여덟 곳을 떠올려 가장 비어 있는 곳을 고른다
+    function freeSpot() {
+      var best = null, i; for (i = 0; i < 8; i++) { var q = F.rand(), d = 999; put.forEach(function (o) { d = Math.min(d, Math.hypot(o[0] - q[0], o[1] - q[1])); }); if (!best || d > best[2]) best = [q[0], q[1], d]; }
+      return best;
+    }
+    trayPlay(ids, spots, art, {
+      tap: function (id, a) { if (!room()) return; var q = freeSpot(); put.push(q); hop(ING[id], a, P.x + q[0] * Z, P.y + q[1] * Z, F.ts * Z, function () { put.splice(put.indexOf(q), 1); drop(id, q[0], q[1]); }); },
+      drop: function (id, p) { if (dist(p, P) > 146 * Z || p.y > 440) return false; if (room()) drop(id, (p.x - P.x) / Z, (p.y - P.y) / Z); },
+      board: function (id, p) { if (dist(p, P) < 140 * Z && p.y < 436 && room()) drop(id, (p.x - P.x) / Z, (p.y - P.y) / Z); }
+    });
+  }
+
+  // ================= 장면: 모양 찍기 (쿠키) =================
+  function stamp() {
+    talk('Stamp some shapes!');
+    var ids = ['star', 'heart', 'bear', 'flower'], spots = [[66, 528], [156, 528], [246, 528], [336, 528]], slots = [null, null, null, null, null, null], n = 0;
+    var cutter = function (id) { return '<g fill="none">' + '<g' + ln(O, 17) + '>' + SHAPES[id][0] + '</g><g' + ln('#DCE6EE', 9) + '>' + SHAPES[id][0] + '</g></g>'; };
+    scene.innerHTML = F.board + '<g id="sheet" transform="translate(200 250) scale(1.34)"><path d="' + DOUGH + '" fill="#FBE0AC" stroke="' + O + '" stroke-width="4.5"/>' + gloss(-62, -92, 26, 8, -32, .6) + '</g>' + foodUse() + trayHtml(ids, spots, cutter, .82);
+    hintSet([[66, 528], [200, 250]]);
+    function free(x, y) { var b = -1; slots.forEach(function (s, i) { if (!s && (b < 0 || Math.hypot(GRID[i][0] - x, GRID[i][1] - y) < Math.hypot(GRID[b][0] - x, GRID[b][1] - y))) b = i; }); return b; }
+    function put(id, i) {
+      hint.pts = null; $('cookies').insertAdjacentHTML('beforeend', cookie(id, i)); $('iced').insertAdjacentHTML('beforeend', icedCookie(id, i)); SND.pop(); stars(P.x + GRID[i][0] * Z, P.y + GRID[i][1] * Z, 7, ['#FFD23E', '#fff', '#FF8590']);
+      if (++n === 6) { tween(600, function (k) { $('sheet').setAttribute('opacity', 1 - k); }); cheer('Cookie shapes done!', 1300); }
+    }
+    function fly(id, a, i) { if (i < 0) return; slots[i] = id; hop(cutter(id), a, P.x + GRID[i][0] * Z, P.y + GRID[i][1] * Z, Z, function () { put(id, i); }); }
+    function near(p) { return free((p.x - P.x) / Z, (p.y - P.y) / Z); }
+    trayPlay(ids, spots, cutter, {
+      tap: function (id, a) { fly(id, a, slots.indexOf(null)); },
+      drop: function (id, p) { if (p.y > 440) return false; var i = near(p); if (i >= 0) { slots[i] = id; put(id, i); } },
+      board: function (id, p) { if (p.y < 436) { var i = near(p); if (i >= 0) { slots[i] = id; put(id, i); } } }
+    });
+  }
+
+  // ================= 장면: 재료 넣고 젓기 (케이크) =================
+  function mix() {
+    talk('Drop everything in!');
+    var ids = ['egg', 'milk', 'flour', 'butter'], spots = [[66, 528], [156, 528], [246, 528], [336, 528]], C = { x: 200, y: 236 }, inside = {}, n = 0, turn = 0, amount = 0, art = function (id) { return MIX[id]; };
+    var where = { egg: 2.4, milk: .5, flour: 5.2, butter: 3.7 };
+    scene.innerHTML = '<ellipse cx="200" cy="428" rx="120" ry="16" fill="' + O + '" opacity=".18"/><path d="M44 236C50 390 120 430 200 430S350 390 356 236z" fill="#8FD0E0"' + ln(O, 6) + '/><path d="M70 290Q86 374 146 402" fill="none"' + ln('#C9F0F7', 12) + '/>' + at(200, 340, 2.4, face(0, 0)) +
+      '<ellipse cx="200" cy="236" rx="156" ry="56" fill="#C9F0F7"' + ln(O, 6) + '/><clipPath id="bowlIn"><ellipse cx="200" cy="238" rx="142" ry="45"/></clipPath><g clip-path="url(#bowlIn)"><rect x="40" y="180" width="320" height="110" fill="#A6DCE8"/><g id="stuff"></g><g id="cakeMix" opacity="0"><rect x="40" y="180" width="320" height="110" fill="#FFE7A8"/><g transform="translate(200 238) scale(1 .32)"><g id="whirl"><path d="M0 0C30-30 70 10 40 50S-60 70-80 0-30-110 50-100 150 0 110 80" fill="none"' + ln('#FFF6DA', 16) + '/></g></g></g></g>' + trayHtml(ids, spots, art, .95) + '<g id="whiskBox"></g>';
+    hintSet([[66, 528], [200, 236]]);
+    function draw() { ids.forEach(function (id) { if (inside[id]) { var a = where[id] + turn, r = 78 * (1 - .5 * amount); pos(inside[id], C.x + Math.cos(a) * r, C.y + 2 + Math.sin(a) * r * .3, 1.15 * (1 - .6 * amount)); inside[id].setAttribute('opacity', clamp(1.3 - 1.5 * amount, 0, 1)); } }); $('whirl').setAttribute('transform', 'rotate(' + turn * 57 + ')'); }
+    function add(id) {
+      hint.pts = null; inside[id] = make(INBOWL[id], $('stuff')); draw(); SND.pop(); stars(200, 226, 8, ['#fff', '#FFD23E', '#8FD0F5']);
+      if (++n === 4) later(stir, 500);
+    }
+    function take(id) { var g = scene.querySelector('[data-ing="' + id + '"]'); if (!g) return false; g.remove(); return true; }
+    trayPlay(ids, spots, art, {
+      tap: function (id, a) { if (take(id)) hop(MIX[id], a, 200, 214, .9, function () { add(id); }); },
+      drop: function (id, p) { if (p.y > 400) return false; if (take(id)) add(id); }
+    });
+    function stir() {
+      var box = scene.querySelector('.traybox'); tween(300, function (k) { box.setAttribute('opacity', 1 - k); });
+      talk('Stir round and round!'); var tool = $('whiskBox'), last = null, rub = 0, busy = false, rest = { x: 250, y: 236 }; tool.innerHTML = '<g class="grab">' + TOOL.whisk + '</g>'; pos(tool, rest.x, rest.y, 1.15);
+      hintSet([[250, 200], [300, 236], [200, 262], [110, 236], [200, 214], [250, 200]], 400);
+      function spot(p) { var x = clamp(p.x, 90, 310), dy = 34 * Math.sqrt(1 - Math.pow((x - 200) / 142, 2)); return { x: x, y: clamp(p.y, C.y - dy, C.y + dy) }; }
+      function grow(d) { if (busy) return; amount = Math.min(1, amount + d / 1500); turn += d / 130; $('cakeMix').setAttribute('opacity', clamp(amount * 1.25, 0, 1)); draw(); rub += d; if (rub > 60) { rub = 0; SND.rub(); } if (amount >= 1) { busy = true; tween(400, function (k) { tool.setAttribute('opacity', 1 - k); }); cheer('Batter’s ready!'); } }
+      cur.down = function (p) { if (busy || p.y > 440) return false; last = p; var q = spot(p); pos(tool, q.x, q.y, 1.15); SND.pop(); grow(70); }; // 톡톡 누르기만 해도 조금씩 섞인다
+      cur.move = function (p) { if (busy) return; grow(Math.min(60, dist(p, last))); last = p; var q = spot(p); pos(tool, q.x, q.y, 1.15); };
+      cur.up = null;
+    }
+  }
+
+  // ================= 장면: 꾹 누르고 있기 (반죽 붓기·크림 짜기·구멍 내기) =================
+  // o.fill(양, 누르는 중인지, 시간)을 매 순간 부른다. o.sec초 누르면 끝. 짧게 톡톡 눌러도 o.tap만큼 찬다.
+  function holdPlay(o) {
+    var amount = 0, goal = 0, down = false, busy = false, rub = 0;
+    cur.down = function (p) { if (busy) return false; down = true; hint.pts = null; goal = Math.min(1, goal + o.tap); SND.pop(); if (o.at) o.at(p); };
+    cur.move = function (p) { if (!busy && o.at) o.at(p); };
+    cur.up = function () { down = false; };
+    every(function (dt, t) {
+      if (busy) return; if (down) goal = Math.min(1, goal + dt / o.sec);
+      var flow = goal > amount + .002; amount = Math.min(goal, amount + dt * 1.6 / o.sec + (down ? .002 : 0));
+      if (flow) { rub += dt; if (rub > .16) { rub = 0; SND.rub(); } }
+      o.fill(amount, flow, t); if (amount >= 1) { busy = true; o.fill(1, false, t); o.done(); }
+    });
+  }
+  function pour() {
+    talk('Hold to pour!');
+    scene.innerHTML = shadow(546, 120, 18) + '<g id="stream" opacity="0"><path id="streamP" fill="none"' + ln('#D9A94E', 27) + '/><path id="streamQ" fill="none"' + ln('#FFE0A0', 18) + '/></g>' + foodUse('translate(200 390) scale(1.26)') + '<g id="jug" class="grab"></g>';
+    $('jug').innerHTML = TOOL.jug; hintSet([[230, 330], [230, 350], [230, 330]]);
+    holdPlay({ sec: 2.4, tap: .12,
+      fill: function (a, flow, t) {
+        pos($('jug'), 196, 206 + (flow ? Math.sin(t / 60) * 1.5 : 0), 1.15, flow ? -10 : 8); $('stream').setAttribute('opacity', flow ? 1 : 0);
+        var top = 536 - 118 * a, d = 'M198 208Q' + (200 + Math.sin(t / 90) * 3) + ' ' + (top + 200) / 2 + ' 200 ' + (top - 2); $('streamP').setAttribute('d', d); $('streamQ').setAttribute('d', d);
+        $('batter').setAttribute('transform', 'translate(0 ' + 104 * (1 - a) + ')'); if (a > .9) { $('dome').setAttribute('transform', 'translate(0 26) scale(' + .94 * (a - .9) * 10 + ' ' + .22 * (a - .9) * 10 + ') translate(0 -26)'); }
+      },
+      done: function () { tween(500, function (k) { $('paper').setAttribute('opacity', .3 + .7 * k); pos($('jug'), 196 + 260 * k, 206 - 160 * k, 1.15, 8); }); cheer('All filled up!'); } });
+  }
+  function swirl() {
+    talk('Hold to pipe cream!');
+    var hand = { x: 200, y: 250 };
+    scene.innerHTML = board() + '<g id="tool" class="grab">' + TOOL.icing + '</g>'; hintSet([[200, 300], [200, 320], [200, 300]]);
+    holdPlay({ sec: 3.4, tap: .1, at: function (p) { hand = p; },
+      fill: function (a, flow, t) {
+        var q = a * 4, i; for (i = 0; i < 4; i++) { var k = clamp(q - i, 0, 1), base = [14, -22, -56, -84][i]; $('cream' + i).setAttribute('transform', 'translate(0 ' + base + ') scale(' + (k ? .35 + .65 * k : 0) + ' ' + k + ') translate(0 ' + -base + ')'); }
+        var lv = Math.min(3, Math.floor(q)), w = [62, 46, 28, 0][lv]; pos($('tool'), 200 + (flow ? Math.sin(t / 150) * w * Z : clamp((hand.x - 200) * .25, -40, 40)), P.y + ([-34, -70, -98, -140][lv]) * Z + 12, 1.02);
+      },
+      done: function () { tween(500, function (k) { pos($('tool'), 200, P.y - 170 - 300 * k, 1.02); }); cheer('Fluffy and done!'); } });
+  }
+  function poke() {
+    talk('Hold the center!');
+    scene.innerHTML = F.board + '<g id="puffy">' + foodUse() + '</g>'; hintSet([[200, 270], [200, 256], [200, 270]]);
+    holdPlay({ sec: 1.8, tap: .16,
+      fill: function (a, flow, t) { $('crust').setAttribute('d', circ(96 + 16 * a) + (a > .03 ? circ(34 * a) : '')); $('ringLine').setAttribute('d', circ(88 + 15 * a)); var w = flow ? Math.sin(t / 55) * .02 : 0; $('puffy').setAttribute('transform', 'translate(200 250) scale(' + (1 + w) + ' ' + (1 - w) + ') translate(-200 -250)'); },
+      done: function () { cheer('Pop! A hole!'); } });
+  }
+
+  // ================= 장면: 튀기고 뒤집기 (도넛) =================
+  function fry() {
+    talk('Plop it in the pot!');
+    var H = { x: 200, y: 520 }, q = H, state = 'wait', from, bub = '', i, sizz = 0;
+    for (i = 0; i < 16; i++) { var a = i * .3927, r = i % 2 ? 126 : 146; bub += '<circle class="a-bub" style="animation-delay:' + -i * .17 + 's" cx="' + (200 + Math.cos(a) * r).toFixed(0) + '" cy="' + (250 + Math.sin(a) * r).toFixed(0) + '" r="' + (6 + i % 3 * 2.5) + '" fill="#FFF3B8" stroke="#E9B23C" stroke-width="2.5"/>'; }
+    scene.innerHTML = '<path d="M20 250H-90M380 250H490"' + ln(O, 42) + '/><path d="M20 250H-90M380 250H490"' + ln('#FF7F66', 30) + '/>' + shadow(264, 190, 184) + '<circle cx="200" cy="250" r="184" fill="#8296A8" stroke="' + O + '" stroke-width="6"/><circle cx="200" cy="250" r="164" fill="#FFC84A" stroke="' + O + '" stroke-width="4"/><path d="M80 190A134 134 0 0 1 150 126" fill="none"' + ln('#FFE9A8', 12) + '/><g id="bubs" opacity="0">' + bub + '</g><circle cx="200" cy="528" r="93" fill="' + O + '" opacity=".18"/><circle cx="200" cy="520" r="93" fill="#8FD0E0" stroke="' + O + '" stroke-width="5"/><g id="food" class="grab"><g id="flip">' + foodUse('scale(1)') + '</g></g><g id="puff"></g>';
+    var food = $('food'); pos(food, H.x, H.y, .74); hintSet([[H.x, H.y], [200, 260]]);
+    function sizzle(ms, done) { $('bubs').setAttribute('opacity', 1); tween(ms, function (_, k) { pos(food, 200 + Math.sin(k * 46) * 2.5, 250 + Math.cos(k * 39) * 2, 1); if (Math.floor(k * 14) > sizz) { sizz++; SND.rub(); } }, function () { sizz = 0; done(); }); }
+    function plunge(p) {
+      state = 'busy'; hint.pts = null; SND.pop(); tween(320, function (k) { pos(food, p.x + (200 - p.x) * k, p.y + (250 - p.y) * k, .74 + .26 * k); }, function () {
+        stars(200, 250, 10, ['#FFD23E', '#FFF3B8']); talk('Sizzle, sizzle!'); $('puff').innerHTML = steam(110, 130, 1.3, 0) + steam(200, 110, 1.5, -.8) + steam(290, 130, 1.3, -1.6);
+        sizzle(2300, function () { state = 'turn'; talk('Tap to flip!'); hintSet([[200, 330], [200, 300], [200, 330]], 500); });
+      });
+    }
+    function turnOver() {
+      state = 'busy'; hint.pts = null; SND.pop(); tween(520, function (_, k) {
+        if (k >= .5) $('crust').setAttribute('fill', '#E0994E');
+        pos(food, 200, 250 - Math.sin(k * 3.14) * 70, 1 + Math.sin(k * 3.14) * .15); $('flip').setAttribute('transform', 'scale(1 ' + Math.max(.04, Math.abs(Math.cos(k * 3.14))) + ')');
+      }, function () { $('flip').setAttribute('transform', ''); stars(200, 250, 12, ['#FFD23E', '#FFF3B8']); talk('Now the other side!'); sizzle(1900, function () { $('bubs').setAttribute('opacity', 0); cheer('Golden and done!'); }); });
+    }
+    cur.down = function (p) { if (state === 'turn') { if (dist(p, P) < 190) turnOver(); return false; } if (state !== 'wait' || dist(p, H) > 110) return false; from = p; SND.pop(); };
+    cur.move = function (p) { q = p; pos(food, p.x, p.y, .8); };
+    cur.up = function (p, cancel) { if (!cancel && (dist(p, from) < 16 || dist(p, P) < 190)) { plunge(p); return; } SND.back(); tween(280, function (k) { pos(food, q.x + (H.x - q.x) * k, q.y + (H.y - q.y) * k, .74); }); };
+  }
+
+  // ================= 장면: 초코에 퐁당 (도넛) =================
+  function dip() {
+    talk('Pick a dip!');
+    var B = [[74, '#9A5B34', '#B87443'], [200, '#FF9DB8', '#FFC1D3'], [326, '#8ADBC0', '#B9F0DD']], from, busy = false;
+    scene.innerHTML = F.board + B.map(function (b, i) { return '<g class="grab" data-dip="' + i + '"><ellipse cx="' + b[0] + '" cy="534" rx="60" ry="58" fill="' + O + '" opacity=".18"/><circle cx="' + b[0] + '" cy="522" r="57" fill="#fff"' + ln(O, 5) + '/><circle cx="' + b[0] + '" cy="522" r="45" fill="' + b[1] + '"' + ln(O, 3.5) + '/><path d="M' + (b[0] - 26) + ' 518q13-22 34-18" fill="none"' + ln(b[2], 8) + '/></g>'; }).join('') + '<g id="food" class="grab">' + foodUse('scale(1)') + '</g>';
+    var food = $('food'); pos(food, P.x, P.y, Z); hintSet([[200, 270], [200, 500]]);
+    function bowl(p) { var b = -1; B.forEach(function (c, i) { if (dist(p, { x: c[0], y: 522 }) < 92 && (b < 0 || Math.abs(p.x - c[0]) < Math.abs(p.x - B[b][0]))) b = i; }); return b; }
+    function dunk(i, p, s) {
+      busy = true; hint.pts = null; var b = B[i]; tween(300, function (k) { pos(food, p.x + (b[0] - p.x) * k, p.y + (522 - p.y) * k, s + (.42 - s) * k); }, function () {
+        SND.pop(); stars(b[0], 510, 14, [b[1], b[2]]); $('glazeC').setAttribute('fill', b[1]); $('glaze').setAttribute('opacity', 1);
+        later(function () { tween(480, function (k) { pos(food, b[0] + (P.x - b[0]) * k, 522 + (P.y - 522) * k, .42 + (Z - .42) * k); }, function () { cheer('So shiny and pretty!'); }); }, 260);
+      });
+    }
+    cur.down = function (p) { if (busy) return false; var i = bowl(p); if (i >= 0) { dunk(i, P, Z); return false; } if (dist(p, P) > 185) return false; from = p; SND.pop(); };
+    cur.move = function (p) { pos(food, p.x, p.y, .7); };
+    cur.up = function (p, cancel) { var i = bowl(p); if (!cancel && dist(p, from) < 16) i = 1; if (!cancel && i >= 0) { dunk(i, p, .7); return; } SND.back(); tween(280, function (k) { pos(food, p.x + (P.x - p.x) * k, p.y + (P.y - p.y) * k, .7 + (Z - .7) * k); }); };
+  }
+
+  // ================= 장면: 촛불 끄기 (케이크) =================
+  function candles() {
+    talk('Tap each flame!'); flatten('foodArt');
+    var X = [140, 200, 260], C = ['#FF8590', '#5BB8F2', '#8AD67A'], lit = [1, 1, 1], left = 3;
+    scene.innerHTML = board() + '<rect x="-1400" y="-20" width="3200" height="760" fill="#1E1440" opacity=".34" pointer-events="none"/>' + X.map(function (x, i) { return at(x, [216, 222, 216][i], 1, '<g id="fire' + i + '"><circle cy="-92" r="46" fill="#FFE07A" opacity=".35"/><g class="a-pulse"><path d="M0-122C18-100 16-76 0-74-16-76-18-100 0-122z" fill="#FF9A2E"' + ln(O, 3.5) + '/><path d="M0-102C8-90 7-79 0-78-7-79-8-90 0-102z" fill="#FFE98A"/></g></g><path d="M0-74V-64"' + ln(O, 4) + '/><rect x="-10" y="-64" width="20" height="68" rx="6" fill="#fff"' + ln(O, 4) + '/><path d="M-8-42L8-54M-8-22L8-34M-8-2L8-14"' + ln(C[i], 6) + '/>', ' id="candle' + i + '"'); }).join('');
+    hintSet([[140, 160], [200, 166], [260, 160]]);
+    function blow(p) {
+      var b = -1; X.forEach(function (x, i) { if (lit[i] && Math.abs(p.x - x) < 46 && p.y > 40 && p.y < 420 && (b < 0 || Math.abs(p.x - x) < Math.abs(p.x - X[b]))) b = i; }); if (b < 0) return;
+      lit[b] = 0; left--; hint.pts = null; $('fire' + b).innerHTML = ''; tone(420, 0, .22, 'sine', .1, 160); make(at(X[b], 128, .9, steam(0, 0, 1, 0)));
+      if (!left) { busy(); }
+    }
+    function busy() { talk('Congratulations!'); SND.tada(); confetti(); later(function () { tween(400, function (k) { [0, 1, 2].forEach(function (i) { pos($('candle' + i), X[i], 220 - 260 * k); $('candle' + i).setAttribute('opacity', 1 - k); }); }); }, 1300); later(next, 1900); }
+    cur.down = function (p) { if (!left) return false; blow(p); }; cur.move = function (p) { if (left) blow(p); };
+  }
+
+  // ================= 장면: 오븐 (피자·컵케이크·쿠키·케이크) =================
+  function toOven() {
+    talk('Pop it in the oven!'); flatten('tops');
+    var V = { x: 200, y: 268 }, H = { x: 200, y: 528 }, q = H, from = H, busy = false;
+    scene.innerHTML = '<g transform="translate(' + V.x + ' ' + V.y + ') scale(1.12)"><g id="ovenBody">' + oven() + '</g></g><g id="puff"></g><g id="food" class="grab">' + onPan(F.raw) + '</g>';
+    var food = $('food'), size = .7; pos(food, H.x, H.y, size); hintSet([[H.x, H.y], [V.x, V.y + 30]]);
+    $('ovenEyes').setAttribute('class', 'an open');
+    cur.down = function (p) { if (busy || dist(p, q) > 105) return false; SND.pop(); from = p; pos(food, p.x, p.y, size * 1.08); };
+    cur.move = function (p) { q = { x: p.x, y: p.y }; pos(food, p.x, p.y, size * 1.08); $('ovenBody').setAttribute('transform', Math.abs(p.x - V.x) < 130 && p.y < V.y + 130 ? 'scale(1.05)' : ''); };
+    cur.up = function (p, cancel) {
+      $('ovenBody').setAttribute('transform', '');
+      // 끌어다 넣어도 되고, 톡 눌러도 들어간다
+      if (!cancel && (dist(p, from) < 16 || (Math.abs(p.x - V.x) < 140 && Math.abs(p.y - V.y) < 160))) { busy = true; bake(p); }
+      else { SND.back(); var f = q; q = H; tween(280, function (k) { pos(food, f.x + (H.x - f.x) * k, f.y + (H.y - f.y) * k, size); }); }
+    };
+    function bake(p) { hint.pts = null;
+      SND.pop(); tween(380, function (k) { pos(food, p.x + (V.x - p.x) * k, p.y + (V.y + 40 - p.y) * k, size * (1.08 - .08 * k)); }, function () {
+        food.remove(); $('ovenFood').innerHTML = onPan(F.ovenT);
+        $('ovenEyes').setAttribute('class', 'an happy'); $('ovenGlass').setAttribute('opacity', 1); $('ovenBody').setAttribute('class', 'a-shake'); talk('Turning golden!');
+        $('puff').innerHTML = steam(120, 86, 1.1, 0) + steam(204, 80, 1.3, -.8) + steam(286, 86, 1.1, -1.6);
+        var tick = 0, n = 0;
+        tween(5200, function (_, k) {
+          if (n++ % 3 && k < 1) return; // 세 번에 한 번만 다시 그려서 느린 폰에서도 부드럽게
+          F.bake(k); $('ovenGlow').setAttribute('opacity', .45 + .4 * Math.abs(Math.sin(k * 14)));
+          $('dialArc').setAttribute('stroke-dasharray', 56.6 * k + ' 60'); if (Math.floor(k * 10) > tick) { tick++; tone(700, 0, .04, 'sine', .05); }
+        }, out);
+      });
+    }
+    function out() {
+      SND.ding(); $('ovenBody').setAttribute('class', ''); $('ovenEyes').setAttribute('class', 'an open'); $('ovenGlass').setAttribute('opacity', 0); if (F.baked) F.baked(); if (F.steps[step + 1][0] === feed) flatten('foodArt'); talk('All baked!');
+      $('ovenFood').innerHTML = ''; var g = make(onPan(F.raw) + steam(-60, -70, 1.5, -.4) + steam(4, -90, 1.7, -1.2) + steam(66, -70, 1.5, -2)); stars(200, 300, 14, ['#FFD23E', '#fff', '#FF8590']);
+      tween(650, function (k) { pos(g, 200, 302 + 200 * k - Math.sin(k * 3.14) * 60, .7 + .2 * k); }); later(next, 1700);
+    }
+  }
+
+  // ================= 장면: 친구들에게 나눠 주기 =================
+  function feed() {
+    talk('Share with friends!');
+    var ids = ['giraffe', 'hippo', 'bear', 'pig'], X = [64, 152, 248, 338], Y = [172, 240, 172, 240], D = { x: 200, y: F.cut === 'strip' ? 466 : 489 }, S = F.cut === 'round' ? .9 : F.cut === 'copy' ? .93 : .97, tum = {}, el_ = {}, left = [], held = null, ghost = null, over = null, from0, turns = {}, i, defs = '', cuts = '', who = '';
+    var use = foodUse('scale(1)'), pieces = [];
+    function clipPiece(n, shape, x, y, line) { defs += '<clipPath id="cut' + n + '">' + shape + '</clipPath>'; pieces.push({ x: x, y: y, html: '<g clip-path="url(#cut' + n + ')">' + use + '</g>', line: line || '' }); }
+    if (F.cut === 'wedge') for (i = 0; i < 8; i++) { var a = i * .7854, b = a + .7854, m = a + .3927; clipPiece(i, '<path d="M0 0L' + Math.cos(a) * 190 + ' ' + Math.sin(a) * 190 + 'L' + Math.cos(b) * 190 + ' ' + Math.sin(b) * 190 + 'z"/>', Math.cos(m) * 76, Math.sin(m) * 76, '<path d="M0 0L' + Math.cos(a) * 118 + ' ' + Math.sin(a) * 118 + '" stroke="#B5651D" stroke-width="4" opacity=".65"/>'); }
+    else if (F.cut === 'strip') for (i = 0; i < 6; i++) clipPiece(i, '<rect x="' + (i ? -108 + i * 36 : -150) + '" y="-150" width="' + (i % 5 ? 36 : 78) + '" height="300"/>', -90 + i * 36, 20, i ? '<path d="M' + (-108 + i * 36) + '-46V106" stroke="#D98AA2" stroke-width="3.5" stroke-dasharray="9 7" stroke-linecap="round"/>' : '');
+    else if (F.cut === 'round') GRID.forEach(function (c, n) { clipPiece(n, '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="46.5"/>', c[0], c[1]); });
+    else GRID.forEach(function (c) { pieces.push({ x: c[0], y: c[1], html: at(c[0], c[1], .36, use), line: '' }); });
+    left = pieces.map(function (_, n) { cuts += '<g id="slice' + n + '">' + pieces[n].html + pieces[n].line + '</g>'; return n; });
+    if (F.cut !== 'wedge') flatten('foodArt'); // 피자는 오븐에서 이미 바꿨다
+    [0, 2, 1, 3].forEach(function (n) { who += '<g id="an_' + ids[n] + '" class="an hungry" transform="translate(' + X[n] + ' ' + Y[n] + ')">' + animal(ids[n], n, F.icon) + '</g>'; });
+    scene.innerHTML = '<defs>' + defs + '</defs>' + who + '<g><rect x="-1400" y="352" width="3200" height="700" fill="#FFD6A0"/><path d="M-1400 352H1800" stroke="' + O + '" stroke-width="5"/><rect x="-1400" y="355" width="3200" height="17" fill="#F2A85C"/></g>' +
+      '<ellipse cx="200" cy="502" rx="152" ry="118" fill="' + O + '" opacity=".16"/><circle cx="200" cy="489" r="131" fill="#fff" stroke="' + O + '" stroke-width="5"/><circle cx="200" cy="489" r="98" fill="none" stroke="#D9EEF4" stroke-width="6"/><g id="whole" class="grab" transform="translate(' + D.x + ' ' + D.y + ') scale(' + S + ')">' + cuts + '</g><g id="hot" pointer-events="none">' + (F.hot ? steam(150, 432, 1.35, 0) + steam(204, 416, 1.5, -.8) + steam(256, 434, 1.35, -1.6) : '') + '</g>';
+    ids.forEach(function (id) { tum[id] = 0; el_[id] = $('an_' + id); });
+    hintSet([[230, 470], [152, 290]], 1200); $('whole').style.pointerEvents = 'all';
+    function mood(id) { var c = el_[id].classList; c.remove('hungry', 'happy', 'full'); c.add(tum[id] <= 0 ? 'hungry' : tum[id] < 3 ? 'happy' : 'full'); }
+    function M(n) { return { x: X[n], y: Y[n] + ANIMALS[ids[n]].mouthY }; }
+    // 한동안 안 주면 배가 꺼진다
+    var last = {}; (function digest() { later(function () { var now = performance.now(); ids.forEach(function (id) { if (left.length && tum[id] > 0 && now - (last[id] || 0) > 11000) { tum[id]--; last[id] = now; mood(id); if (!tum[id]) SND.full(); } }); if (left.length) digest(); }, 1000); })();
+    function mid(n) { return pieces[n]; }
+    function put(p) { var m = mid(held); ghost.setAttribute('transform', 'translate(' + (p.x - m.x * S) + ' ' + (p.y - 14 - m.y * S) + ') scale(' + S + ')'); }
+    cur.down = function (p) {
+      if (dist(p, D) > 136 || !left.length) return false;
+      var best = null; left.forEach(function (n) { var d = Math.hypot(p.x - D.x - pieces[n].x * S, p.y - D.y - pieces[n].y * S); if (best === null || d < best[1]) best = [n, d]; });
+      held = best[0]; from0 = p; turns[held] = (turns[held] || 0) + 1; $('slice' + held).setAttribute('visibility', 'hidden'); ghost = make(pieces[held].html); put(p); SND.pop();
+    };
+    cur.move = function (p) {
+      put(p); var near = null; ids.forEach(function (id, n) { var d = dist(M(n), { x: p.x, y: p.y - 14 }); if (d < 88 && (near === null || d < near[1])) near = [id, d]; });
+      var id = near && near[0]; if (id !== over) { if (over) el_[over].classList.remove('open'); if (id && tum[id] < 3) el_[id].classList.add('open'); over = id; }
+    };
+    cur.up = function (p, cancel) {
+      var g = ghost, n = held, id = over, my = turns[n], m = mid(n), from = { x: p.x - m.x * S, y: p.y - 14 - m.y * S }; ghost = null; over = null; if (id) el_[id].classList.remove('open');
+      function giveBack() { tween(300, function (k) { g.setAttribute('transform', 'translate(' + (from.x + (D.x - from.x) * k) + ' ' + (from.y + (D.y - from.y) * k) + ') scale(' + S + ')'); }, function () { g.remove(); if (turns[n] === my) $('slice' + n).setAttribute('visibility', 'visible'); /* 그새 다시 집었으면 접시에 되살리지 않는다 */ }); }
+      if (!cancel && !id && dist(p, from0) < 16) id = ids.reduce(function (b, c) { return tum[c] < tum[b] ? c : b; }); // 톡 누르면 제일 배고픈 친구에게
+      if (cancel || !id) { SND.back(); giveBack(); return; }
+      if (tum[id] >= 3) { SND.full(); talk('So full, no more!'); act(id, 'no', 900); giveBack(); return; }
+      left.splice(left.indexOf(n), 1); hint.pts = null; var to = M(ids.indexOf(id)); el_[id].classList.add('open'); if (left.length < 5) $('hot').innerHTML = '';
+      tween(220, function (k) { var s = S * (1 - .85 * k); g.setAttribute('transform', 'translate(' + (p.x + (to.x - p.x) * k - m.x * s) + ' ' + (p.y - 14 + (to.y - p.y + 14) * k - m.y * s) + ') scale(' + s + ')'); }, function () {
+        g.remove(); el_[id].classList.remove('open'); tum[id]++; last[id] = performance.now(); mood(id); SND.nom(); hearts(to.x, to.y - 60); stars(to.x, to.y, 5, ['#FFD75E', '#E2923E']); act(id, 'joy', 1500);
+        talk(tum[id] >= 3 ? 'My tummy is full!' : 'Yum yum, so good!'); if (!left.length) later(party, 1000);
+      });
+    };
+    function act(id, c, ms) { el_[id].classList.remove('joy', 'no'); void el_[id].getBoundingClientRect(); el_[id].classList.add(c); later(function () { el_[id].classList.remove(c); }, ms); }
+    var ended = false;
+    function party() {
+      if (ended) return; ended = true; // 마지막 두 조각을 거의 동시에 먹여도 한 번만
+      SND.tada(); confetti(); talk('All gone! Amazing!');
+      ids.forEach(function (id, n) { if (!tum[id]) { tum[id] = 1; mood(id); } later(function () { act(id, 'joy', 1500); }, n * 120); });
+      later(function () { var g = make('', scene); g.innerHTML = button('again', 200, 492, '<path d="M14-13A19 19 0 1019 6M16-25V-11H2" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>', '#FF7F66', 'Make another'); press('again', function () { go(pick, 420); }); }, 700);
+    }
+  }
+
+  // ================= 시작 =================
+  $('cookBg').innerHTML = background();
+  home.addEventListener('click', function () { SND.pop(); go(pick, 420); });
+  $('cookSound').addEventListener('click', function () { soundOn = !soundOn; this.setAttribute('aria-pressed', soundOn); if (soundOn) SND.pop(); });
+  go(pick, 420);
+})();
+</script>
+<script src="/assets/nav.js?v=1798655684" defer></script>
+</body>
+</html>
