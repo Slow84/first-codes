@@ -1195,6 +1195,7 @@ async function loadAptSearch(url, env, lawdCd, budgetManwon, cacheKey, send) {
     // (지하철역·도보시간·인근학교·편의시설)를 같이 조회함 — 둘 다 같은
     // kaptCode를 쓰므로 한 번만 매칭하면 됨. 목록 캐시가 아직 없는 지역이면
     // 그냥 조용히 건너뜀(모든 값 null) — 검색 자체가 실패하면 안 되니까.
+    // Workers Paid 플랜이라 요청당 외부 호출 한도는 10,000번(2026-08-28 전환).
     // 거래 3회 + 최대 50개 단지마다 K-APT 6회(재시도 포함)와 주소·주변 검색 8회.
     const KAPT_LOOKUP_LIMIT = items.length;
     let incomplete = false; // 못 받은 값이 섞였는지 — 섞였으면 결과를 짧게만 저장함
@@ -1338,6 +1339,10 @@ async function loadAptSearch(url, env, lawdCd, budgetManwon, cacheKey, send) {
         it._kaptCode = kaptCode;
         matchedItems.push(it);
       });
+      // 2026-09-01 튜닝: 격리된 상태로 직접 측정해본 결과 동시 16개는 안전,
+      // 24개부턴 일부 실패, 40개 이상은 전부 실패 + 몇 분간 잠기는 걸
+      // 확인함(실제로 겪음) — 그래서 항목당 2호출×8개=16개를 그대로 유지함.
+      // 묶음 크기를 키우거나 묶음 사이 1초 대기를 줄이지 말 것.
       // 같은 단지가 표에 여러 번 나오므로 단지마다 한 번만 물어봄 — 정부 서버에 보내는
       // 요청 수가 줄어 초당 제한에 덜 걸리고 검색도 빨라짐(2026-12-29).
       const apts = {}; // kaptCode -> { code, basis, detail } (undefined = 아직 못 받음)
