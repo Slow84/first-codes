@@ -14,6 +14,7 @@ if ($LASTEXITCODE -ne 0) { Write-Host '[실패] wrangler deploy 오류' -Foregro
 
 # 3) 검증할 주소 목록 (새 페이지를 만들면 여기에 한 줄 추가!)
 $paths = @(
+  '/economy/compound-interest.html', '/en/economy/compound-interest.html',
   '/', '/ko/', '/economy/', '/life/', '/crypto/', '/etc/', '/real-estate/', '/ai/', '/ai/tips.html', '/ai/programs.html', '/ai/weekly.html', '/life/cooking-game.html',
   '/privacy.html', '/inquiry.html', '/sitemap.html', '/ads.txt', '/robots.txt', '/sitemap.xml', '/favicon.ico', '/favicon.svg', '/apple-touch-icon.png', '/assets/og/home-ko.jpg', '/assets/og/home-en.jpg', '/assets/og/economy.jpg', '/assets/og/life.jpg', '/assets/og/crypto.jpg', '/assets/og/real-estate.jpg', '/assets/og/ai.jpg', '/assets/og/etc.jpg', '/assets/og/cooking.jpg',
   '/assets/nav.js', '/assets/style.css', '/assets/ai.css', '/assets/hero-stars.js'
