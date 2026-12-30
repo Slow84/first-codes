@@ -448,6 +448,7 @@
   var resultTable = document.getElementById('resultTable');
   var resultBody = document.getElementById('resultBody');
   var currentItems = [];
+  var detailState = ''; // 조회 중이거나 연결이 끊겼을 때만 상세 칸을 대체
   var sortKey = 'dealAmount';
   var sortDir = -1; // -1 = 내림차순(비싼 순), 1 = 오름차순
 
@@ -719,14 +720,20 @@
       facilityText += catBadge(b.mart);
       if (b.school != null) schoolText += '<br><span style="font-size:10px; color:var(--text-muted);">초등 기준</span>' + catBadge(b.school);
     }
+    var householdsText = it.households ? escapeHtml(it.households) + '세대' : '—';
+    if (detailState) {
+      locCell = householdsText = parkingText = detailState;
+      subwayText = busText = schoolText = facilityText = detailState;
+      govText = hospitalText = parkText = welfareText = detailState;
+    }
     return '<tr>' +
       '<td style="text-align:left;"><strong>' + escapeHtml(it.name) + '</strong></td>' +
       '<td>' + escapeHtml(it.dong) + '</td>' +
       '<td>' + fmtEok(it.dealAmount) + '</td>' +
       '<td>' + locCell + '</td>' +
-      '<td>' + (it.households ? escapeHtml(it.households) + '세대' : '—') + '</td>' +
+      '<td>' + householdsText + '</td>' +
       '<td>' + parkingText + '</td>' +
-      '<td>' + it.area.toFixed(1) + '</td>' +
+      '<td>' + (it.area == null ? '—' : it.area.toFixed(1)) + '</td>' +
       '<td>' + escapeHtml(it.floor) + '층</td>' +
       '<td>' + escapeHtml(it.buildYear) + '</td>' +
       '<td>' + escapeHtml(it.dealDate) + '</td>' +
@@ -773,7 +780,23 @@
   });
 
   var latestSearch = 0;
-  function search() {
+  // 첫 행을 보여준 뒤 학교 등 여러 줄짜리 셀이 생겨도 보고 있던 행을 유지한다.
+  function updateDetails() {
+    var wrap = resultTable.parentElement;
+    var left = wrap.scrollLeft;
+    var index = Array.from(resultBody.rows).findIndex(function (row) {
+      return row.getBoundingClientRect().bottom > 0;
+    });
+    var row = resultBody.rows[index];
+    var top = row && row.getBoundingClientRect().top;
+    renderTable();
+    wrap.scrollLeft = left;
+    if (row && top < 0 && resultBody.rows[index]) {
+      window.scrollBy(0, resultBody.rows[index].getBoundingClientRect().top - top);
+    }
+  }
+
+  async function search() {
     var request = ++latestSearch;
     var cash = parseFloat(document.getElementById('cashInput').value) || 0;
     var loan = parseFloat(document.getElementById('loanInput').value) || 0;
@@ -795,28 +818,69 @@
     resultTable.style.display = 'none';
 
     var regionName = select.options[select.selectedIndex].text;
-    fetch('/api/real-estate-search?lawdCd=' + encodeURIComponent(select.value) + '&budget=' + encodeURIComponent(budget) + '&regionName=' + encodeURIComponent(regionName))
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (request !== latestSearch) return;
-        if (data.error) throw new Error(data.error);
-        if (!data.items.length) {
-          status.textContent = '이 예산으로는 최근 3개월간 이 지역에서 거래된 아파트가 없어요. 예산을 늘리거나 다른 지역을 선택해보세요.';
-          resultTable.style.display = 'none';
-          return;
-        }
-        status.textContent = '최근 3개월(' + data.months.slice().reverse().join(', ') + ') 실거래 기준, 예산 이내 ' + data.items.length + '건 — 표 제목을 눌러서 정렬할 수 있어요.';
-        currentItems = data.items;
+    var shown = false;
+    function display(data) {
+      if (request !== latestSearch) return;
+      if (data.error) throw new Error(data.error);
+      if (!data.items.length) {
+        status.textContent = '이 예산으로는 최근 3개월간 이 지역에서 거래된 아파트가 없어요. 예산을 늘리거나 다른 지역을 선택해보세요.';
+        resultTable.style.display = 'none';
+        return;
+      }
+      detailState = data.loading ? '조회 중' : '';
+      var note = data.loading ? '단지 정보를 불러오는 중이에요.' :
+        data.detailsIncomplete ? '일부 단지 정보를 불러오지 못했어요.' : '표 제목을 눌러서 정렬할 수 있어요.';
+      if (data.tradesIncomplete) note = '일부 달의 거래가 빠져 있어요. ' + note;
+      status.textContent = '최근 3개월(' + data.months.slice().reverse().join(', ') + ') 실거래 기준, 예산 이내 ' + data.items.length + '건 — ' + note;
+      currentItems = data.items;
+      if (shown) {
+        updateDetails();
+      } else {
         sortKey = 'dealAmount';
         sortDir = -1;
         renderTable();
         resultTable.style.display = '';
-      })
-      .catch(function () {
-        if (request !== latestSearch) return;
+        shown = true;
+      }
+    }
+
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 180000);
+    try {
+      var response = await fetch('/api/real-estate-search?stream=1&lawdCd=' + encodeURIComponent(select.value) + '&budget=' + encodeURIComponent(budget) + '&regionName=' + encodeURIComponent(regionName), { signal: controller.signal });
+      if (!response.ok) throw new Error('search');
+      if (!(response.headers.get('Content-Type') || '').includes('application/x-ndjson')) {
+        display(await response.json()); // 완성된 캐시 또는 기존 서버 응답
+        return;
+      }
+      // 한글이나 한 줄이 여러 조각으로 나뉘거나 두 줄이 같이 도착할 수 있다.
+      var reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      var buffer = '';
+      while (request === latestSearch) {
+        var chunk = await reader.read();
+        if (chunk.done) throw new Error('incomplete');
+        buffer += chunk.value;
+        var lines = buffer.split('\n');
+        buffer = lines.pop();
+        for (var line of lines) {
+          var data = JSON.parse(line);
+          display(data);
+          if (!data.loading) return;
+        }
+      }
+    } catch (e) {
+      if (request !== latestSearch) return;
+      if (shown) {
+        detailState = '조회 실패';
+        status.textContent = '단지 정보를 불러오지 못했어요. 받은 거래 내역만 표시합니다.';
+        updateDetails();
+      } else {
         status.textContent = '검색에 실패했어요. 잠시 후 다시 시도해주세요.';
         resultTable.style.display = 'none';
-      });
+      }
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   document.getElementById('searchBtn').addEventListener('click', search);
