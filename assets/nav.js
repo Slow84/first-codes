@@ -7,18 +7,24 @@
     }
   } catch (e) {}
 
-  // the homepage exists in English (/) and Korean (/ko/). remember which one
-  // the visitor used last, so the logo and "home" links on inner pages lead back to it.
-  // Korean inner pages default to the Korean homepage.
+  // Remember English visits and explicit language choices for home links.
   var isEnglish = document.documentElement.lang === 'en';
   var path = location.pathname.replace(/index(\.html)?$/, '');
   var isKoHome = path === '/ko/' || path === '/ko';
 
   function setupHomeLanguage() {
-    try {
-      if (path === '/') localStorage.setItem('sloworld-lang', 'en');
-      else if (isKoHome) localStorage.setItem('sloworld-lang', 'ko');
-    } catch (e) {}
+    function rememberLanguage(lang) {
+      try { localStorage.setItem('sloworld-lang', lang); } catch (e) {}
+    }
+    if (isEnglish) rememberLanguage('en');
+    else if (isKoHome) rememberLanguage('ko');
+
+    document.querySelectorAll('.lang-switch a[hreflang]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        var lang = link.getAttribute('hreflang');
+        if (lang === 'en' || lang === 'ko') rememberLanguage(lang);
+      });
+    });
     if (path === '/' || isKoHome) return;
     var lang = null;
     try { lang = localStorage.getItem('sloworld-lang'); } catch (e) {}
